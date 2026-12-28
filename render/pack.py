@@ -17,7 +17,7 @@ def split(n):
 def enc(im,s,q): f=io.BytesIO(); im.resize((s,s),1).save(f,'webp',quality=q,alpha_quality=80,method=4); return f.getvalue()
 def one(n):
     im,s=split(n); np.save(W+n[:4]+'.npy',s.astype('uint8')); open(D+'a/'+n[:4]+'.webp','wb').write(enc(im,960,66))
-    if int(n[:4])%2==0: open(D+'b/'+n[:4]+'.webp','wb').write(enc(im,720,62))
+    if int(n[:4])%2==0 or int(n[:4])>=1000: open(D+'b/'+n[:4]+'.webp','wb').write(enc(im,720,62))
 if __name__=='__main__':
     for k in 'ab': os.makedirs(D+k,exist_ok=True)
     A=sorted(os.path.basename(f) for f in glob.glob(W+'*.png')); assert len(A)==165,len(A)

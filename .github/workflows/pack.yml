@@ -1,0 +1,16 @@
+name: pack
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: 'render run to take the frames from', required: true }
+permissions: { actions: read, contents: read }
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'w-*', path: w, merge-multiple: true, run-id: '${{ inputs.run }}', github-token: '${{ github.token }}' }
+      - run: pip install -q pillow numpy && python3 render/pack.py
+      - uses: actions/upload-artifact@v4
+        with: { name: site-pictures, path: f, retention-days: 30 }

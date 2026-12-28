@@ -1,0 +1,3 @@
+*.woff2 binary
+*.webp binary
+* text=auto eol=lf
