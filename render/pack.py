@@ -23,20 +23,20 @@ def split(i):
     return Image.fromarray(o), np.clip((soft(soft(s)) * f - 5) * 1.03, 0, 255).astype("uint8")
 def one(i):
     im, s = split(i); out = [s]
-    for size in (800, 560):
+    for size in (960, 720):
         r = np.asarray(im.resize((size, size), Image.LANCZOS)).astype(np.float32); al = r[..., 3:4]
         out.append(np.vstack([r[..., :3] * al / 255, np.repeat(al, 3, 2)]).round().astype("uint8").tobytes())
     if i in STILL:
-        im.resize((720, 720), Image.LANCZOS).save(f"f/s/{i:04d}.webp", quality=66, alpha_quality=80, method=5)
+        (im.resize((960, 960), Image.LANCZOS) if i == 0 else im.resize((720, 720), Image.LANCZOS)).save(f"f/s/{i:04d}.webp", quality=66, alpha_quality=80, method=5)
     return out
 STILL = set(range(0, FILM, 5)) | {0, 74, 146, 214, 284} | set(range(1000, 1048, 4))
 enc = {}
-for size, name, crf in ((800, "a", 24), (560, "b", 25)):
+for size, name, crf in ((960, "a", 25), (720, "b", 27)):
     enc[size] = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size}x{size*2}", "-r", "60", "-i", "-", "-an", "-c:v", "libx264", "-profile:v", "high", "-preset", "veryslow", "-crf", str(crf), "-pix_fmt", "yuv420p", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-x264-params", f"keyint={GOP}:min-keyint={GOP}:scenecut=0:bframes=0:ref=1:repeat-headers=1:aud=1", "-f", "h264", f"{name}.h264"], stdin=subprocess.PIPE)
 SH = []
 with ThreadPoolExecutor(4) as x:
     for n in range(0, len(IDS), 16):
-        for s, a, b in x.map(one, IDS[n:n+16]): SH.append(s); enc[800].stdin.write(a); enc[560].stdin.write(b)
+        for s, a, b in x.map(one, IDS[n:n+16]): SH.append(s); enc[960].stdin.write(a); enc[720].stdin.write(b)
 for p in enc.values(): p.stdin.close(); assert p.wait() == 0
 # film shadows every 4th frame, one for the spinning wheel
 keep = SH[0:FILM:4] + [SH[FILM]]; C = 10; sheet = np.zeros((T * 9, T * C), "uint8")
