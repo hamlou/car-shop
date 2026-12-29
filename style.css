@@ -16,7 +16,7 @@ a{color:inherit}
 .sand{--c:var(--sand);--t:var(--ink);--w:var(--red)}
 header{position:fixed;z-index:6;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;height:72px;padding:0 var(--g);color:var(--ht,var(--cream));pointer-events:none}
 header a{pointer-events:auto;text-decoration:none}
-header::before{content:"";position:absolute;inset:0;background:var(--ink);z-index:-1;transform:translateY(-101%);transition:transform .25s cubic-bezier(.16,1,.3,1)}.solid header{color:var(--cream);pointer-events:auto}.solid header::before{transform:none}.solid .call{background:none;box-shadow:inset 0 0 0 2px var(--cream)}
+header::before{content:"";position:absolute;inset:0;background:var(--ink);z-index:-1;transform:translateY(-101%);transition:transform .25s cubic-bezier(.16,1,.3,1)}header.solid{color:var(--cream);pointer-events:auto}header.solid::before{transform:none}header.solid .call{background:none;box-shadow:inset 0 0 0 2px var(--cream)}
 .name{font-size:25px;line-height:1.1;padding:10px 0}
 .call,.btn,.book{background:var(--ink);color:var(--cream);font-weight:600;border-radius:5px;transition:transform .15s,background-color .15s;font-variant-numeric:tabular-nums}
 header nav{display:flex;align-items:center;gap:10px;pointer-events:auto}.lk{font-weight:600;padding:11px 10px}.lk:hover{text-decoration:underline;text-underline-offset:5px}.call,.book{padding:11px 17px}.book{background:var(--cream);color:var(--ink)}.book:hover{background:#fff}
@@ -95,7 +95,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .mean{margin-top:12px;min-height:2.9em}
 
 /* booking */
-.paper,.dark{position:relative;z-index:3;padding:clamp(72px,12svh,130px) var(--g)}
+.paper,.dark,#visit,#problem{contain:layout style}.paper,.dark{position:relative;z-index:3;padding:clamp(72px,12svh,130px) var(--g)}
 .paper{background:var(--cream);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:40px clamp(40px,8vw,140px);align-items:start}
 .paper h2{color:var(--red)}.paper h2,.dark h2{font-size:clamp(46px,7vw,112px);line-height:.92}
 h3{font-size:clamp(26px,2.2vw,34px);line-height:1.1}
@@ -172,7 +172,7 @@ footer p{max-width:66ch}
   .paper,.dark{grid-template-columns:minmax(0,1fr);padding-block:76px}.shop{position:static;max-width:440px;width:100%;justify-self:center}.dark{gap:36px}form{max-width:none}
   #bar{display:grid;grid-template-columns:1fr 1fr 1.35fr 1.2fr;position:fixed;z-index:7;inset:auto 0 0;background:var(--ink);color:var(--cream);transform:translateY(110%);visibility:hidden;transition:transform .3s cubic-bezier(.16,1,.3,1),visibility 0s .3s;padding-bottom:env(safe-area-inset-bottom)}
   #bar.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.16,1,.3,1)}#bar a{padding:17px 4px;text-align:center;font-weight:600;text-decoration:none}#bar .main{background:var(--yellow);color:var(--ink)}
-  body:has(#bar.on) header nav{visibility:hidden}
+  header.less nav{visibility:hidden}
   footer{padding-bottom:96px}#say{bottom:80px}
   #problem{padding:0 var(--g) 40px;display:block}
   #problem .in{width:auto;padding-top:min(44svh,86vw)}
@@ -186,7 +186,7 @@ footer p{max-width:66ch}
   .tags li{font-size:15px}
 }
 @media (max-aspect-ratio:1/1) and (min-width:700px){.cap p,.in>p,.list .a{font-size:22px}.tags li{font-size:19px}}
-.film:not(.solid) .lk{display:none}
+.film header:not(.solid) .lk{display:none}
 @media (max-width:1000px){.lk{display:none}}
 @media (max-width:480px){.end .btn{width:100%}.end{justify-content:center}.pair{grid-template-columns:1fr}.pads div{grid-template-columns:minmax(0,1fr) 54px 46px;gap:10px}.call,.book{padding:10px 14px}.call span,.name span{display:none}.name{font-size:22px}body{font-size:17px}.cap p,.in>p{font-size:17px;margin-top:8px}.btn{margin-top:16px}}
 @media (max-aspect-ratio:1/1) and (max-height:680px){.cap .lnk{display:none}h1,h2{font-size:32px}.btn{padding:12px 18px;margin-top:12px}.film .beat .slot,.film [data-beat=open] .slot{--s:min(116vw,64svh);top:9svh}.film [data-beat=brakes] .slot{--s:min(126vw,68svh);top:0}}

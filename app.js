@@ -71,8 +71,8 @@ const track=$('#follow'),step=n=>$$('.steps li',track).forEach((l,i)=>{l.classNa
 $$('[data-say]',track).forEach(b=>b.addEventListener('click',()=>{const y=b.dataset.say;track.dataset.say=y;step(y==='yes'?3:y==='no'?4:2);$('#news').textContent={yes:'Thank you. We are fitting the new pads now. We text you when the car is ready.',no:'No problem. We leave the pads as they are and close it up. You can pick the car up today.',back:''}[y]}))
 step(2)
 
-const solid=()=>root.classList.toggle('solid',calm||scrollY>$('#problem').offsetTop+24);addEventListener('scroll',solid,{passive:true});solid()
-const bar=$('#bar');if('IntersectionObserver'in self){const seen=new Set;const io=new IntersectionObserver(l=>{l.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));bar.classList.toggle('on',seen.has($('#problem'))||seen.has($('#follow'))||seen.has($('#visit')))},{rootMargin:'-55% 0px -40% 0px'});['#problem','#book','#follow','#visit'].forEach(q=>io.observe($(q)))}
+const head=$('header');let line=0,dim;const solid=()=>{const v=calm||scrollY>line+24;if(v!==dim)head.classList.toggle('solid',dim=v)},find=()=>{line=$('#problem').offsetTop;solid()};addEventListener('scroll',solid,{passive:true});addEventListener('resize',find);addEventListener('load',find);find()
+const bar=$('#bar');if('IntersectionObserver'in self){const seen=new Set;const io=new IntersectionObserver(l=>{l.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));{const v=seen.has($('#problem'))||seen.has($('#follow'))||seen.has($('#visit'));bar.classList.toggle('on',v);head.classList.toggle('less',v)}},{rootMargin:'-55% 0px -40% 0px'});['#problem','#book','#follow','#visit'].forEach(q=>io.observe($(q)))}
 
 const still=i=>`f/s/${String(i).padStart(4,'0')}.webp`
 function plain(){$$('.beat').forEach(b=>{const s=$('.slot',b),n=STOP[b.dataset.beat],k=n/4|0;if(!$('img',s))s.prepend(el('img',{src:still(n),alt:'',loading:'lazy',width:720,height:720}));const h=el('i',{className:'sh'});h.style.setProperty('--x',k%10/9*100+'%');h.style.setProperty('--y',(k/10|0)/8*100+'%');s.prepend(h)})}
@@ -149,7 +149,7 @@ function film(){
   const extra=async()=>{const q=[];for(const s of[20,10,5])for(let i=0;i<LAST;i+=s)q.includes(i)||q.push(i);for(let i=4;i<SPIN;i+=4)q.push(LAST+i);await Promise.all([0,1,2,3].map(async()=>{while(q.length){const i=q.shift();if(!BLOBS.has(i))await photo(i)}}));window.filmReady=performance.now()}
   async function load(){
     await Promise.all(POSE.map(photo));if(!self.VideoDecoder){mode='stills';return extra()}
-    try{const r=await fetch(`f/${S}.bin?v=10`,{priority:'low'}),rd=r.body.getReader();let head=new Uint8Array(0)
+    try{const r=await fetch(`f/${S}.bin?v=11`,{priority:'low'}),rd=r.body.getReader();let head=new Uint8Array(0)
       for(;;){const{done,value}=await rd.read();if(done)break
         if(!data){const h=new Uint8Array(head.length+value.length);h.set(head);h.set(value,head.length);head=h;if(h.length<4+N*4+60)continue
           const v=new DataView(h.buffer);cut=[0];for(let i=0;i<N;i++)cut.push(cut[i]+v.getUint32(4+i*4,true));data=new Uint8Array(cut[N]);const b=h.subarray(4+N*4);data.set(b);have=b.length
@@ -168,7 +168,7 @@ function film(){
   let on=0;words[0].classList.add('on');caps[0].classList.add('on')
   const turn=i=>{if(i===on)return;words[on]?.classList.remove('on');caps[on]?.classList.remove('on');on=i;if(words[i]){words[i].classList.add('on');show[i](words[i]);caps[i].classList.add('on')}tags.classList.toggle('on',i===4)}
 
-  let now=scrollY,t0=0
+  let now=scrollY,t0=0,lastTf,lastQ,lastHt,picking=false;const fine=matchMedia('(hover:hover) and (pointer:fine)').matches
   function frame(t){
     tick=0;const dt=Math.min(50,t-t0||16);t0=t;const k=1-Math.pow(.0009,dt/1000*1.9)
     const y=scrollY;{const g=(y-now)*k,m=Math.max(V*.105*dt/16,Math.abs(y-now)*.13);now+=clamp(g,-m,m)}if(Math.abs(y-now)<.4)now=y
@@ -179,13 +179,13 @@ function film(){
     if(whole){if(!held)spin+=vel*dt/16*.2;if(Math.abs(vel)<.25&&!held){vel=0;spin+=(Math.round(spin)-spin)*.15}if(Math.abs(spin-Math.round(spin))<.03&&!vel)spin=Math.round(spin);spin=(spin%SPIN+SPIN)%SPIN;const s=Math.round(spin)%SPIN;draw(s?LAST+s:0)}else draw(Math.round(x))
     // place
     const A=a.r(),Z=b.r();px+=(tx-px)*.08;py+=(ty-py)*.08;const pull=whole?1:.5,X=mix(A[0],Z[0],e)+px*14*pull,Y=mix(A[1],Z[1],a.beat===1&&b.beat===2?ease(clamp(u*2.4)):a.beat===2&&b.beat===3?ease(clamp(u*2.4-1.4)):e)+(A[1]<=0&&!whole?0:py*8*pull),S=mix(A[2],Z[2],e)
-    cv.style.transform=`translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,0) scale(${(S/cv.width).toFixed(4)})`
-    const wd=words[on];if(wd)wd.style.translate=`${(-px*18).toFixed(1)}px 0`
+    const tf=`translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,0) scale(${(S/cv.width).toFixed(4)})`;if(tf!==lastTf)cv.style.transform=lastTf=tf
+    const wd=words[on];if(wd&&fine)wd.style.translate=`${(-px*18).toFixed(1)}px 0`
     // colour
     const w=a.skin===b.skin?0:a.beat>3?u:ease(clamp((u-.18)/.5)),ca=SKIN[a.skin],cb=SKIN[b.skin],key=a.skin+b.skin
-    if(key!==last){P.style.background=ca[0];Q.style.background=cb[0];last=key}else root.classList.toggle('pick',a.beat===5&&b.beat===5)
-    const o=off[WIPE[Math.min(5,a.beat)]];Q.style.transform=`translate3d(${o[0]*(1-w)*101}%,${o[1]*(1-w)*101}%,0)`
-    const d=WIPE[Math.min(5,a.beat)],lit=(d==='up'?w>.93:d==='down'?w>.05:d==='right'?w>.1:w>.9)?cb:ca,ht=lit[1]?'#fff4e2':'#14110f';if(root.style.getPropertyValue('--ht')!==ht)root.style.setProperty('--ht',ht)
+    if(key!==last){P.style.background=ca[0];Q.style.background=cb[0];last=key}else if(picking!==(a.beat===5&&b.beat===5))root.classList.toggle('pick',picking=!picking)
+    const o=off[WIPE[Math.min(5,a.beat)]];const qf=`translate3d(${o[0]*(1-w)*101}%,${o[1]*(1-w)*101}%,0)`;if(qf!==lastQ)Q.style.transform=lastQ=qf
+    const d=WIPE[Math.min(5,a.beat)],lit=(d==='up'?w>.93:d==='down'?w>.05:d==='right'?w>.1:w>.9)?cb:ca,ht=lit[1]?'#fff4e2':'#14110f';if(ht!==lastHt)head.style.setProperty('--ht',lastHt=ht)
     const pt=(a.beat===5?ca:cb)[1]?'#fff4e2':'#14110f';if(a.beat>=4&&b.beat>=5&&problem.style.getPropertyValue('--pt')!==pt&&!(b.beat===6))problem.style.setProperty('--pt',pt)
     turn(u<.2?a.beat:u>.72?b.beat:a.beat===b.beat?a.beat:-1)
     if(now!==y||pick.q.length||Math.abs(vel)>0||held||Math.abs(tx-px)>.01||Math.abs(ty-py)>.01||spin%1||pace>.5)wake()}
