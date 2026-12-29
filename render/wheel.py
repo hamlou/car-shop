@@ -138,35 +138,37 @@ ease=lambda x:(lambda t:t*t*t*(t*(6*t-15)+10))(E(x))
 seg=lambda p,a,b:ease((p-a)/(b-a))
 mix=lambda a,b,t:a+(b-a)*t
 CAMS=dict(open=((0,0,.27),16,5,5.5),tire=((1.45,0,.0),50,12,6.5),brake=((.0,0,.10),32,8,3.1),strut=((-.27,0,.62),50,5,4.3),all=((1.22,0,.17),63,13,8.6))
-SEG=[("open","tire",64),("tire","tire",20),("tire","brake",48),("brake","brake",36),("brake","strut",32),("strut","strut",36),("strut","all",48),("all","open",40)]
+SEG=[("open","tire",144),("tire","tire",78),("tire","brake",120),("brake","brake",96),("brake","strut",102),("strut","strut",96),("strut","all",120),("all","open",108)]
+sm=lambda t:(lambda t:t*t*(3-2*t))(E(t))
+herm=lambda t,m0,m1:(t**3-2*t*t+t)*m0+(3*t*t-2*t**3)+(t**3-t*t)*m1   # 0 to 1 with a chosen start and end speed
 STOPS=[0]
 for q in SEG: STOPS.append(STOPS[-1]+q[2])
-NF=STOPS[-1]; SPIN=48
+NF=STOPS[-1]; SPIN=45
 P0=dict(nut=0,tire=0,rim=0,cal=0,calr=0,disc=0,roll=0,up=0)
 ST=dict(open=P0,tire=dict(P0,nut=1.95,tire=2.25,rim=1.25),brake=dict(P0,nut=1.95,tire=1.5,rim=1.5,roll=5.2,disc=.0),strut=dict(P0,nut=1.95,tire=1.5,rim=1.5,roll=5.2),all=dict(P0,nut=3.05,tire=2.25,rim=1.42,cal=.72,calr=.16,disc=.40,up=.06))
 def state(a,b,t):
-    A,B=ST[a],ST[b]; e=ease(t); w=lambda x,y:ease((t-x)/(y-x)); D={k:mix(A[k],B[k],e) for k in A}
+    A,B=ST[a],ST[b]; e=sm(t); w=lambda x,y:ease((t-x)/(y-x)); D={k:mix(A[k],B[k],e) for k in A}
     if (a,b)==("open","tire"): D["nut"]=1.95*w(0,.55); D["tire"]=2.25*w(.18,1); D["rim"]=1.25*w(.18,1)
-    if (a,b)==("tire","brake"): sm=t*t*(3-2*t); D["roll"]=5.2*sm; D["nut"]=1.95
+    if (a,b)==("tire","brake"): D["roll"]=5.2*sm(t); D["nut"]=1.95
     if (a,b)==("strut","all"): D["roll"]=5.2*(1-w(0,.9)); D["cal"]=.72*w(.35,1); D["calr"]=.16*w(.35,1); D["disc"]=.40*w(.35,1)
     if (a,b)==("all","open"): D["disc"]=.40*(1-w(0,.5)); D["cal"]=.72*(1-w(.05,.55)); D["calr"]=.16*(1-w(.05,.55)); D["rim"]=1.42*(1-w(.1,.75)); D["tire"]=2.25*(1-w(.1,.75)); D["nut"]=3.05*(1-w(.25,1))
     return D
 def pose(i):
     spin=0; 
-    if i>=1000: D=dict(P0); ca=cb="open"; t=0; spin=-R(1.5)*(i-1000)
+    if i>=1000: D=dict(P0); ca=cb="open"; t=0; spin=-R(72/SPIN)*(i-1000)
     else:
         j=max(k for k in range(len(SEG)) if STOPS[k]<=i) if i<NF else len(SEG)-1; ca,cb,n=SEG[j]; t=(i-STOPS[j])/n; D=state(ca,cb,t)
     turn=dt=heat=dl=0
     if i<1000:
-        k=STOPS[j]; T0=2*pi/5; turn=T0*(t if j==1 else 1 if j>1 else 0)
-        U0=2*pi/10*7; dt=U0*(1-(1-t)**2.2) if j==3 else U0 if j>3 else 0
+        k=STOPS[j]; T0=2*pi/5; turn=T0*(herm(t,2.2,1.18) if j==0 else 1+t if j==1 else 2+herm(t,1,0) if j==2 else 3 if j<7 else 3+sm(t))
+        U0=R(234.7); C0=2*pi-U0; dt=C0*max(0,(t-.4)/.6)**2 if j==2 else C0+U0*(1-(1-t)**2.2) if j==3 else 2*pi if j>3 else 0
         heat=(ease(t/.7) if j==3 else 1-ease(t/.8) if j==4 else 0)
         if j==5: dl=.17*(sin(pi*E(t/.42))**1.3)+.075*(sin(pi*E((t-.42)/.33))**1.3)+.03*(sin(pi*E((t-.75)/.25))**1.3)
     HEAT.default_value=1.5*heat; bc=.40*(1-heat)+.035*heat; BASE.default_value=(bc,bc,bc*1.03,1)
     G["nuts"].location=(D["roll"],0,D["nut"]); G["tire"].location=(D["roll"],0,D["tire"]); G["rim"].location=(D["roll"],0,D["rim"]); G["disc"].location=(0,dl,D["disc"]); G["hub"].location=(0,dl,0); G["low"].location=(0,D["up"]+dl,0); COIL.scale=(1,(.605-dl)/.605,1); COIL.location=(0,1.45*(1-(.605-dl)/.605),0); G["cal"].location=(D["calr"]*cos(c),D["calr"]*sin(c)+dl-(.0),D["cal"]); G["strut"].location=(0,D["up"],0)
     for k in ("tire","rim","nuts"): G[k].rotation_euler[2]=spin-turn-(D["roll"] if k!="nuts" else 0)
     G["disc"].rotation_euler[2]=spin-dt
-    a,b=CAMS[ca],CAMS[cb]; e=ease(t); tg=Vector([mix(u,v,e) for u,v in zip(a[0],b[0])]); az,el,d=[mix(u,v,e) for u,v in zip(a[1:],b[1:])]; az=R(az); el=R(el)
+    a,b=CAMS[ca],CAMS[cb]; e=herm(t,.8,0) if i<STOPS[1] else sm(t); tg=Vector([mix(u,v,e) for u,v in zip(a[0],b[0])]); az,el,d=[mix(u,v,e) for u,v in zip(a[1:],b[1:])]; az=R(az); el=R(el)
     co.location=tg+Vector((cos(az)*cos(el)*d,-sin(az)*cos(el)*d,sin(el)*d)); co.rotation_euler=(tg-co.location).to_track_quat("-Z","Y").to_euler()
 sc.render.engine="CYCLES"; cy=sc.cycles; cy.device="CPU"; cy.samples=S; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.denoiser="OPENIMAGEDENOISE"; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=4
 sc.render.threads_mode="FIXED"; sc.render.threads=int(O.get("--t","5")); sc.render.use_persistent_data=True

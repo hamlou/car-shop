@@ -4,11 +4,11 @@ on:
 jobs:
   frames:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     strategy:
-      max-parallel: 15
+      max-parallel: 20
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -18,9 +18,9 @@ jobs:
       - run: |
           [ -x ~/blender/blender ] || { mkdir -p ~/blender; curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar -xJ -C ~/blender --strip-components=1; }
           sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libice6 libegl1 >/dev/null
-          F=$(python3 -c "o=list(range(324))+list(range(1001,1048));print(*o[${{ matrix.part }}::15],sep=',')")
-          ~/blender/blender -b -P render/wheel.py -- --s 12 --t 4 --res 1080x1080 --out w --f $F | grep -E "FRAME|Error|Trace"
-          test $(ls w | wc -l) -ge 24
+          F=$(python3 -c "o=list(range(864))+list(range(1001,1045));print(*o[${{ matrix.part }}::20],sep=',')")
+          ~/blender/blender -b -P render/wheel.py -- --s 16 --t 4 --res 1216x1216 --out w --f $F | grep -E "FRAME|Error|Trace"
+          test $(ls w | wc -l) -ge 45
       - uses: actions/upload-artifact@v4
         with: { name: 'w-${{ matrix.part }}', path: w, compression-level: 0, retention-days: 7 }
   pack:
