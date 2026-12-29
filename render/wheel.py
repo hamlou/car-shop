@@ -15,11 +15,12 @@ rub,t,b=mat("rubber",(.012,.012,.013),0,.62); bump(t,b,90,.25)
 alloy,t,b=mat("alloy",(.60,.61,.62),1,.24,Coat_Weight=.6,Coat_Roughness=.08)
 dark,t,b=mat("dark",(.045,.047,.05),.9,.42)
 iron,t,b=mat("iron",(.17,.165,.16),1,.45); bump(t,b,40,.3)
-disc,t,b=mat("disc",(.52,.52,.53),1,.27)
+disc,t,b=mat("disc",(.40,.40,.415),1,.30)
 n=t.nodes; tc=n.new("ShaderNodeTexCoord"); sp=n.new("ShaderNodeSeparateXYZ"); t.links.new(tc.outputs["Object"],sp.inputs[0]); L=n.new("ShaderNodeVectorMath"); L.operation="LENGTH"; cb=n.new("ShaderNodeCombineXYZ"); t.links.new(sp.outputs[0],cb.inputs[0]); t.links.new(sp.outputs[1],cb.inputs[1]); t.links.new(cb.outputs[0],L.inputs[0])
 nz=n.new("ShaderNodeTexNoise"); nz.noise_dimensions="1D"; nz.inputs["Scale"].default_value=260; nz.inputs["Detail"].default_value=4; t.links.new(L.outputs["Value"],nz.inputs["W"]); bp=n.new("ShaderNodeBump"); bp.inputs["Strength"].default_value=.22; bp.inputs["Distance"].default_value=.002; t.links.new(nz.outputs[0],bp.inputs["Height"]); t.links.new(bp.outputs[0],b.inputs["Normal"])
-red,t,b=mat("caliper",(.60,.022,.006),0,.34,Coat_Weight=1,Coat_Roughness=.05)
-spring,t,b=mat("spring",(.86,.42,.02),0,.32,Coat_Weight=.8,Coat_Roughness=.08)
+rp=n.new("ShaderNodeValToRGB"); rp.color_ramp.elements[0].position=.30; rp.color_ramp.elements[0].color=(.02,0,0,1); rp.color_ramp.elements[1].position=.56; rp.color_ramp.elements[1].color=(1,.20,.015,1); q_=rp.color_ramp.elements.new(.44); q_.color=(.75,.045,.0,1); t.links.new(L.outputs["Value"],rp.inputs[0]); t.links.new(rp.outputs[0],b.inputs["Emission Color"]); HEAT=b.inputs["Emission Strength"]; HEAT.default_value=0
+red,t,b=mat("caliper",(.56,.010,.003),0,.42,Coat_Weight=.35,Coat_Roughness=.12)
+spring,t,b=mat("spring",(.90,.30,.0),0,.40,Coat_Weight=.8,Coat_Roughness=.08)
 steel,t,b=mat("steel",(.7,.7,.7),1,.18)
 def ob(me,m,par,sm=True,ang=35):
     o=bpy.data.objects.new(me.name,me); col.objects.link(o); me.materials.append(m); o.parent=par
@@ -41,7 +42,7 @@ def cylo(r,z0,z1,m,par,x=0,y=0,seg=48,bev=.006):
     o=poly("c",[(r*cos(2*pi*i/seg),r*sin(2*pi*i/seg)) for i in range(seg)],z0,z1,m,par,bev); o.location=(x,y,0); return o
 def cut(o,c): d=o.modifiers.new("cut","BOOLEAN"); d.object=c; d.solver="EXACT"; c.hide_render=True; c.hide_viewport=True
 root=bpy.data.objects.new("root",None); col.objects.link(root)
-G={k:bpy.data.objects.new(k,None) for k in ("tire","rim","nuts","disc","cal","hub","strut")}
+G={k:bpy.data.objects.new(k,None) for k in ("tire","rim","nuts","disc","cal","hub","strut","low")}
 for g in G.values(): col.objects.link(g); g.parent=root
 # tire: axis z, outside face +z
 T=G["tire"]
@@ -117,11 +118,11 @@ poly("arm",[(-.09,-.16),(.09,-.16),(.06,.42),(.02,.52),(-.09,.50)],-.27,-.17,dar
 poly("low",[(-.09,.1),(-.11,-.42),(-.05,-.50),(.06,-.50),(.12,-.42),(.09,.1)],-.26,-.18,dark,U,.02)
 X=G["strut"]
 def vc(r,y0,y1,m,z=-.32,seg=64,bev=.006,x=0): o=cylo(r,y0,y1,m,X,0,0,seg,bev); o.rotation_euler[0]=-pi/2; o.location=(x,0,z); return o
-vc(.075,.38,.98,dark); vc(.028,.9,1.52,steel); vc(.17,.80,.825,dark); vc(.165,1.47,1.50,dark); vc(.10,1.50,1.56,rub); vc(.05,1.56,1.60,steel); vc(.055,1.36,1.47,rub)
+vc(.075,.38,.98,dark).parent=G["low"]; vc(.028,.9,1.52,steel); vc(.17,.80,.825,dark).parent=G["low"]; vc(.165,1.47,1.50,dark); vc(.10,1.50,1.56,rub); vc(.05,1.56,1.60,steel); vc(.055,1.36,1.47,rub)
 cu=bpy.data.curves.new("coil","CURVE"); cu.dimensions="3D"; cu.bevel_depth=.021; cu.bevel_resolution=8; s=cu.splines.new("POLY"); n=460; s.points.add(n-1)
 for i in range(n):
     q=i/(n-1); a=q*6.2*2*pi; e=min(1,q*8,(1-q)*8); s.points[i].co=(.137*cos(a),.845+.605*(q),-.32+.137*sin(a),1)
-s.use_smooth=True; cu.use_fill_caps=True; o=bpy.data.objects.new("coil",cu); col.objects.link(o); o.data.materials.append(spring); o.parent=X
+s.use_smooth=True; cu.use_fill_caps=True; o=bpy.data.objects.new("coil",cu); col.objects.link(o); o.data.materials.append(spring); o.parent=X; COIL=o
 # stage
 root.rotation_euler=(pi/2,0,pi/2)  # wheel axis -> +x world, up -> +z
 back=(.62,.60,.56)
@@ -137,10 +138,10 @@ ease=lambda x:(lambda t:t*t*t*(t*(6*t-15)+10))(E(x))
 seg=lambda p,a,b:ease((p-a)/(b-a))
 mix=lambda a,b,t:a+(b-a)*t
 CAMS=dict(open=((0,0,.27),16,5,5.5),tire=((1.45,0,.0),50,12,6.5),brake=((.0,0,.10),32,8,3.1),strut=((-.27,0,.62),50,5,4.3),all=((1.22,0,.17),63,13,8.6))
-SEG=[("open","tire",40),("tire","brake",28),("brake","strut",20),("strut","all",30),("all","open",24)]
+SEG=[("open","tire",64),("tire","tire",20),("tire","brake",48),("brake","brake",36),("brake","strut",32),("strut","strut",36),("strut","all",48),("all","open",40)]
 STOPS=[0]
 for q in SEG: STOPS.append(STOPS[-1]+q[2])
-NF=STOPS[-1]; SPIN=24
+NF=STOPS[-1]; SPIN=48
 P0=dict(nut=0,tire=0,rim=0,cal=0,calr=0,disc=0,roll=0,up=0)
 ST=dict(open=P0,tire=dict(P0,nut=1.95,tire=2.25,rim=1.25),brake=dict(P0,nut=1.95,tire=1.5,rim=1.5,roll=5.2,disc=.0),strut=dict(P0,nut=1.95,tire=1.5,rim=1.5,roll=5.2),all=dict(P0,nut=3.05,tire=2.25,rim=1.42,cal=.72,calr=.16,disc=.40,up=.06))
 def state(a,b,t):
@@ -152,12 +153,19 @@ def state(a,b,t):
     return D
 def pose(i):
     spin=0; 
-    if i>=1000: D=dict(P0); ca=cb="open"; t=0; spin=-R(3)*(i-1000)
+    if i>=1000: D=dict(P0); ca=cb="open"; t=0; spin=-R(1.5)*(i-1000)
     else:
         j=max(k for k in range(len(SEG)) if STOPS[k]<=i) if i<NF else len(SEG)-1; ca,cb,n=SEG[j]; t=(i-STOPS[j])/n; D=state(ca,cb,t)
-    G["nuts"].location=(D["roll"],0,D["nut"]); G["tire"].location=(D["roll"],0,D["tire"]); G["rim"].location=(D["roll"],0,D["rim"]); G["disc"].location=(0,0,D["disc"]); G["cal"].location=(D["calr"]*cos(c),D["calr"]*sin(c),D["cal"]); G["strut"].location=(0,D["up"],0)
-    for k in ("tire","rim","nuts"): G[k].rotation_euler[2]=spin-(D["roll"] if k!="nuts" else 0)
-    G["disc"].rotation_euler[2]=spin
+    turn=dt=heat=dl=0
+    if i<1000:
+        k=STOPS[j]; T0=2*pi/5; turn=T0*(t if j==1 else 1 if j>1 else 0)
+        U0=2*pi/10*7; dt=U0*(1-(1-t)**2.2) if j==3 else U0 if j>3 else 0
+        heat=(ease(t/.7) if j==3 else 1-ease(t/.8) if j==4 else 0)
+        if j==5: dl=.17*(sin(pi*E(t/.42))**1.3)+.075*(sin(pi*E((t-.42)/.33))**1.3)+.03*(sin(pi*E((t-.75)/.25))**1.3)
+    HEAT.default_value=2.6*heat
+    G["nuts"].location=(D["roll"],0,D["nut"]); G["tire"].location=(D["roll"],0,D["tire"]); G["rim"].location=(D["roll"],0,D["rim"]); G["disc"].location=(0,dl,D["disc"]); G["hub"].location=(0,dl,0); G["low"].location=(0,D["up"]+dl,0); COIL.scale=(1,(.605-dl)/.605,1); COIL.location=(0,1.45*(1-(.605-dl)/.605),0); G["cal"].location=(D["calr"]*cos(c),D["calr"]*sin(c)+dl-(.0),D["cal"]); G["strut"].location=(0,D["up"],0)
+    for k in ("tire","rim","nuts"): G[k].rotation_euler[2]=spin-turn-(D["roll"] if k!="nuts" else 0)
+    G["disc"].rotation_euler[2]=spin-dt
     a,b=CAMS[ca],CAMS[cb]; e=ease(t); tg=Vector([mix(u,v,e) for u,v in zip(a[0],b[0])]); az,el,d=[mix(u,v,e) for u,v in zip(a[1:],b[1:])]; az=R(az); el=R(el)
     co.location=tg+Vector((cos(az)*cos(el)*d,-sin(az)*cos(el)*d,sin(el)*d)); co.rotation_euler=(tg-co.location).to_track_quat("-Z","Y").to_euler()
 sc.render.engine="CYCLES"; cy=sc.cycles; cy.device="CPU"; cy.samples=S; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.denoiser="OPENIMAGEDENOISE"; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=4
@@ -167,7 +175,7 @@ sc.render.image_settings.file_format="PNG"; sc.render.image_settings.color_mode=
 fr=[int(x) for x in O["--f"].split(",")]
 if "--pts" in O:
     from bpy_extras.object_utils import world_to_camera_view as wv; import json
-    pose(STOPS[4]); bpy.context.view_layer.update(); J={}
+    pose(STOPS[7]); bpy.context.view_layer.update(); J={}
     for n,g,l in (("bolts","nuts",(0,.135,.19)),("tire","tire",(0,1.0,.1)),("rim","rim",(0,-.70,.0)),("caliper","cal",(.5*cos(c),.5*sin(c),.03)),("disc","disc",(0,-.52,-.05)),("spring","strut",(0,1.2,-.18))):
         q=wv(sc,co,G[g].matrix_world@Vector(l)); J[n]=[round(q.x,4),round(1-q.y,4)]
     print("PTS",json.dumps(J),"STOPS",STOPS)
