@@ -1,7 +1,7 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
 const root=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t)
-const LAST=324,SPIN=48,GOP=6,STOP={open:0,tires:74,brakes:146,springs:214,all:284},PLAY={open:[0,0],tires:[64,84],brakes:[132,168],springs:[200,236],all:[284,284]},SKIN={red:['#c92c14',1],yellow:['#f4b61a',0],blue:['#b9cfd6',0],green:['#123c3a',1],sand:['#dccfb8',0]}
+const LAST=864,SPIN=45,GOP=9,STOP={open:0,tires:183,brakes:379,springs:577,all:756},PLAY={open:[0,0],tires:[144,222],brakes:[342,438],springs:[540,636],all:[756,756]},SKIN={red:['#c92c14',1],yellow:['#f4b61a',0],blue:['#b9cfd6',0],green:['#123c3a',1],sand:['#dccfb8',0]}
 
 // what the car is doing
 const WHAT=[['It squeals when I brake','brakes','blue','Usually worn brake pads.','A small metal tab touches the disc when the pads get thin. Changed early, the discs can often stay.','Hi, my car squeals when I brake. When could you look at it?'],
@@ -11,7 +11,7 @@ const WHAT=[['It squeals when I brake','brakes','blue','Usually worn brake pads.
 ['The brake pedal feels soft','brakes','blue','Have this one checked now.','A soft pedal can mean air or a leak in the brake line. Please call us before you drive it any further.','Hi, my brake pedal feels soft. Can I speak to you today?'],
 ['A warning light is on','all','sand','Which one do you see?','',''],
 ['Something else','all','sand','Tell us in your own words.','A noise, a light or a smell is enough to start. We will ask the right questions.','Hi, I have a problem with my car. When could you look at it?']]
-let pick={f:PLAY.brakes[1]-6,q:[],skin:'blue'}
+let pick={f:PLAY.brakes[1]-16,q:[],skin:'blue'}
 // dashboard lights
 const LIGHTS=[['Brake','M24 12a12 12 0 1 0 0 24 12 12 0 0 0 0-24M10 11a19 19 0 0 0 0 26M38 11a19 19 0 0 1 0 26M24 18v8M24 30v.5','Stop when it is safe.','Check that the parking brake is off. If the light stays on, do not drive it. Call us.'],
 ['Oil pressure','M8 21l7 3 2 11h17l7-13-7 2-3-3H21l-3 3-10-6zM23 21v-4M19 16h8M43 28v3','Stop the engine now.','Driving with low oil pressure can ruin an engine in minutes. Call us before you start it again.'],
@@ -75,7 +75,7 @@ const head=$('header');let line=0,dim;const solid=()=>{const v=calm||scrollY>lin
 const bar=$('#bar');if('IntersectionObserver'in self){const seen=new Set;const io=new IntersectionObserver(l=>{l.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));{const v=seen.has($('#problem'))||seen.has($('#follow'))||seen.has($('#visit'));bar.classList.toggle('on',v);head.classList.toggle('less',v)}},{rootMargin:'-55% 0px -40% 0px'});['#problem','#book','#follow','#visit'].forEach(q=>io.observe($(q)))}
 
 const still=i=>`f/s/${String(i).padStart(4,'0')}.webp`
-function plain(){$$('.beat').forEach(b=>{const s=$('.slot',b),n=STOP[b.dataset.beat],k=n/4|0;if(!$('img',s))s.prepend(el('img',{src:still(n),alt:'',loading:'lazy',width:720,height:720}));const h=el('i',{className:'sh'});h.style.setProperty('--x',k%10/9*100+'%');h.style.setProperty('--y',(k/10|0)/8*100+'%');s.prepend(h)})}
+function plain(){$$('.beat').forEach(b=>{const s=$('.slot',b),n=STOP[b.dataset.beat],k=n/12|0;if(!$('img',s))s.prepend(el('img',{src:still(n),alt:'',loading:'lazy',width:720,height:720}));const h=el('i',{className:'sh'});h.style.setProperty('--x',k%10/9*100+'%');h.style.setProperty('--y',(k/10|0)/7*100+'%');s.prepend(h)})}
 let measure=()=>{},wake=()=>{}
 const cv=$('#cv'),gl=!calm&&cv.getContext('webgl',{alpha:true,antialias:false,depth:false})
 gl?film():plain()
@@ -83,13 +83,13 @@ function film(){
   root.classList.add('film')
   const [P,Q]=$$('#bg i'),beats=$$('.beat'),slots=beats.map(b=>$('.slot',b)),problem=$('#problem'),visit=$('#visit'),tags=$('.tags'),spinBox=$('#spin')
   const words=beats.map(b=>$('.word',b)),caps=beats.map(b=>$('.cap',b)),NAMES=['red','yellow','blue','green','sand']
-  let V,W,K=[],f=0,last='',tick=0,spin=0,vel=0,held=0,px=0,py=0,tx=0,ty=0,was=0
+  let V,W,K=[],f=0,last='',tick=0,spin=0,vel=0,held=0,px=0,py=0,tx=0,ty=0
   // timeline: scroll position, picture, place, colour, and how the next colour comes in
   measure=()=>{
     V=innerHeight;W=root.clientWidth
     const fixed=s=>{const r=s.getBoundingClientRect();return()=>[r.left,r.top,r.width]},flow=s=>{const r=s.getBoundingClientRect(),y=r.top+scrollY;return()=>[r.left,y-scrollY,r.width]}
     const R=slots.map(fixed),top=problem.offsetTop,vt=visit.offsetTop,H=V
-    const A=[[0,.12],[1,1.85],[2.7,3.75],[4.5,5.5],[6.3,6.95]]
+    const A=[[0,0],[1,1.85],[2.7,3.75],[4.5,5.5],[6.3,6.95]]
     K=[];A.forEach(([a,b],i)=>{[a,b].forEach((y,n)=>K.push({y:y*H,f:()=>Object.values(PLAY)[i][n],r:R[i],skin:NAMES[i],beat:i}))})
     const pr=flow($('.slot',problem)),vr=flow($('.slot',visit)),end=root.scrollHeight-V
     const bt=$('#book').offsetTop,go=Math.min(vt,end)
@@ -98,21 +98,28 @@ function film(){
   const WIPE=['up','right','down','up','up','up'],off={up:[0,1],down:[0,-1],right:[-1,0],left:[1,0]}
   function at(y){let i=0;while(i<K.length-2&&K[i+1].y<=y)i++;const a=K[i],b=K[i+1];return[a,b,clamp((y-a.y)/Math.max(1,b.y-a.y))]}
 
-  // the 3D is a 60 pictures a second video; the lower half of every picture is its cut-out mask
-  const S=Math.min(innerHeight,innerWidth*1.2)*devicePixelRatio>1250&&innerWidth>900&&!(navigator.deviceMemory<8)&&navigator.hardwareConcurrency>=8?'a':'b',N=LAST+SPIN,far=(a,b)=>{const A=a>=LAST,B=b>=LAST,d=Math.abs(a-b);return A&&B?Math.min(d,SPIN-d):A||B?(A?b:a)===0?Math.min(A?a-LAST:b-LAST,N-(A?a:b)):400:Math.min(d,LAST-d+3)}
-  let size=S==='a'?960:720,pool=[],kept=new Map,split,show2,quad,fbo,vid,dark,shown=-1,want=0,way=1,pace=0,small=new Map,dec,flying=0,bad=0,mode='wait',data,cut,have=0
+  // the 3D is a 60 pictures a second video; the lower third of every picture is its cut-out mask
+  const S=matchMedia('(pointer:fine)').matches&&innerWidth>700&&!(navigator.deviceMemory<4)&&navigator.hardwareConcurrency>=4?'a':'b',N=LAST+SPIN,far=(a,b)=>{const A=a>=LAST,B=b>=LAST,d=Math.abs(a-b);return A&&B?Math.min(d,SPIN-d):A||B?(A?b:a)===0?Math.min(A?a-LAST:b-LAST,N-(A?a:b)):1200:Math.min(d,LAST-d+3)}
+  const ORD=[0,4,1,2,3,8,5,6,7],TAKE={9:[0],4:[0,4,8],2:[0,4,2,8,6],1:ORD},bytes=i=>{const j=(i/GOP|0)*GOP+ORD.indexOf(i%GOP);return data.subarray(cut[j],cut[j+1])},chunk=(i,k)=>new EncodedVideoChunk({type:k?'delta':'key',timestamp:i,data:bytes(i)})
+  let cfg,lost=0,size=S==='a'?1088:800,mixed=0,lift=0,rose=0,fade=0,from=-1,speed=0,pool=[],kept=new Map,split,show2,quad,fbo,vid,dark,shown=-1,want=0,way=1,pace=0,small=new Map,dec,flying=0,bad=0,mode='wait',rate=110,since=0,done=0,data,cut,have=0
   const BLOBS=new Map
   const prog=(f,n)=>{const p=gl.createProgram();for(const[t,c]of[[gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 u;'+f]]){const s=gl.createShader(t);gl.shaderSource(s,c);gl.compileShader(s);gl.attachShader(p,s)}gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);p.u=Object.fromEntries(n.map(k=>[k,gl.getUniformLocation(p,k)]));return p}
   const tex=(w,h)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);if(w)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);return t}
+  // computers keep the decoded pictures as plain bytes and unpack only the ones on screen: Chrome's own copy of video pictures eats 400 MB
+  let open4=[],clock=0,planes=null,yuv=null;const spare=[],give=b=>b.close?b.close():spare.push(b),drop=s=>{if(!s.hold)return;s.t.forEach((b,n)=>s.has[n]&&give(b));s.t=[]}
+  const tone=(w,h)=>{const t=tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,w,h,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,null);return t}
+  const into=(t,w)=>{gl.viewport(0,0,w,w);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  const unpack=v=>{if(!v.close){const w=size,h=size*1.5;[[w,h,0,w*h],[w/2,h/2,w*h,w*h/4],[w/2,h/2,w*h*1.25,w*h/4]].forEach(([a,b,o,n],k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,planes[k]);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,a,b,gl.LUMINANCE,gl.UNSIGNED_BYTE,v.subarray(o,o+n))});gl.activeTexture(gl.TEXTURE0);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.useProgram(yuv);gl.uniform1i(yuv.u.v,0);gl.uniform1i(yuv.u.s,1);gl.uniform1i(yuv.u.z,2);return}
+    vid??=tex(size,size*1.5);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,vid);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,v);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.useProgram(split)},packed=()=>{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,size,size)}
   function setup(){
-    cv.width=cv.height=size;pool=[0,1,2].map(()=>({g:-1,busy:0,step:9,has:[],t:Array.from({length:GOP},()=>tex(size,size))}));kept=new Map;small=new Map;flying=0;shown=-1
-    split=prog('uniform sampler2D v;void main(){float y=min(u.y*.5,.4992);float a=clamp((texture2D(v,vec2(u.x,max(u.y*.5+.5,.5008))).g-.035)/.93,0.,1.);gl_FragColor=vec4(min(texture2D(v,vec2(u.x,y)).rgb,vec3(a)),a);}',['v'])
-    show2=prog('uniform sampler2D v,s;uniform vec2 a,b;uniform float m,on;float q(vec2 k){return texture2D(s,(k+mix(vec2(.006),vec2(.994),vec2(u.x,1.-u.y)))/vec2(10.,9.)).r;}void main(){vec4 c=texture2D(v,vec2(u.x,1.-u.y));float d=on*max(0.,mix(q(a),q(b),m)-.012);gl_FragColor=vec4(c.rgb,c.a+d*(1.-c.a));}',['v','s','a','b','m','on'])
+    cv.width=cv.height=size;for(const s of pool)drop(s);const hold=cfg?cfg.hardwareAcceleration==='prefer-software':S==='a';pool=(hold?[0,1,2,3,4]:[0,1,2]).map(()=>({g:-1,busy:0,step:9,has:[],hold,t:hold?[]:Array.from({length:GOP},()=>tex(size,size))}));open4=hold?[0,1,2,3].map(()=>({i:-1,at:0,t:tex(size,size)})):[];kept=new Map;small=new Map;flying=0;shown=-1
+    split=prog('uniform sampler2D v;void main(){float y=min(u.y/1.5,.6663);float a=clamp((texture2D(v,vec2(u.x,max((u.y+2.)/3.,.6670))).g-.035)/.93,0.,1.);gl_FragColor=vec4(min(texture2D(v,vec2(u.x,y)).rgb,vec3(a)),a);}',['v'])
+    show2=prog('uniform sampler2D v,s,z;uniform vec2 a,b;uniform float m,on,f,h;float q(vec2 k){return texture2D(s,(k+mix(vec2(.006),vec2(.994),vec2(u.x,1.-u.y)))/vec2(10.,8.)).r;}void main(){vec2 k=vec2(u.x,min(1.-u.y+h,1.));vec4 c=texture2D(v,k);if(f>0.)c=mix(c,texture2D(z,k),f);float d=on*(1.-h*11.)*max(0.,mix(q(a),q(b),m)-.012);gl_FragColor=vec4(c.rgb,c.a+d*(1.-c.a));}',['v','s','z','a','b','m','on','f','h'])
     quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)
-    fbo=gl.createFramebuffer();vid=tex(size,size*2);dark=null;gl.viewport(0,0,size,size);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1)
+    fbo=gl.createFramebuffer();vid=null;planes=hold?[tone(size,size*1.5),tone(size/2,size*.75),tone(size/2,size*.75)]:null;if(hold)yuv=prog('uniform sampler2D v,s,z;void main(){vec2 k=vec2(u.x,min(u.y/1.5,.6663));float y=(texture2D(v,k).r-.0627)*1.1644,b=texture2D(s,k).r-.502,r=texture2D(z,k).r-.502,a=clamp(((texture2D(v,vec2(u.x,max((u.y+2.)/3.,.6670))).r-.0627)*1.1644-.035)/.93,0.,1.);gl_FragColor=vec4(clamp(vec3(y+1.7927*r,y-.2132*b-.5329*r,y+2.1124*b),0.,a),a);}',['v','s','z']);dark=null;gl.viewport(0,0,size,size);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1)
     fetch('f/shadow.webp').then(r=>r.blob()).then(createImageBitmap).then(b=>{dark=tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,b);b.close();shown=-1;wake()}).catch(()=>{})
     for(const[i,b]of BLOBS)if(POSE.includes(i))open(i,b)}
-  const MINI=320,POSE=Object.values(STOP)
+  const MINI=480,POSE=Object.values(STOP)
   const open=(i,b)=>{kept.set(i,null);createImageBitmap(b,{premultiplyAlpha:'premultiply'}).then(m=>{const t=tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,m);m.close();kept.set(i,t);wake()},()=>kept.delete(i))}
   const photo=async i=>{try{const r=await fetch(still(i>=LAST?1000+i-LAST:i),{priority:POSE.includes(i)?'auto':'low'});if(r.ok){const b=await r.blob();BLOBS.set(i,b);if(POSE.includes(i))open(i,b);else wake()}}catch{}}
   const live=g=>pool.find(s=>s.g===g)
@@ -120,44 +127,51 @@ function film(){
   function pump(){
     if(mode==='stills'){const near=[...BLOBS.keys()].sort((a,b)=>far(a,want)-far(b,want)).slice(0,5);for(const[i,t]of kept)if(t&&!POSE.includes(i)&&i!==shown&&!near.includes(i)){gl.deleteTexture(t);kept.delete(i)}for(const i of near)if(!kept.has(i))open(i,BLOBS.get(i));return}
     if(mode!=='video'||!dec)return
-    const g=want/GOP|0,A=LAST/GOP,Z=N/GOP,up=g>=A,ok=k=>up?A+(k-A+Z-A)%(Z-A):k>=A?0:Math.max(0,k),need=pace>4?[]:[g,ok(g+way),ok(g-way)];if(g===0&&vel)need.push(A,Z-1);if(up)need.push(0)
-    const st=pace>1.8?2:1
-    for(const n of need){if(flying>=2)return;const old=live(n);if(old&&(old.busy||old.step<=st)||cut[(n+1)*GOP]>have)continue
-      const s=old||pool.filter(s=>!s.busy&&!need.slice(0,3).includes(s.g)).sort((a,b)=>(b.g<0?999:far(b.g*GOP,want))-(a.g<0?999:far(a.g*GOP,want)))[0];if(!s)return
-      if(!old){if(s.t.includes(texOf(shown)))shown=-2;s.g=n;s.has=[]}s.step=st;s.busy=1;flying++
-      const mine=dec;try{for(let k=0;k<=6-st;k++){const i=n*GOP+k;dec.decode(new EncodedVideoChunk({type:k?'delta':'key',timestamp:i,data:data.subarray(cut[i],cut[i+1])}))}dec.flush().then(()=>{if(mine!==dec)return;s.busy=0;flying--;bad=0;pump();wake()},()=>{})}catch{broke()}}
+    const g=want/GOP|0,A=LAST/GOP,Z=N/GOP,up=g>=A,ok=k=>up?A+(k-A+Z-A)%(Z-A):k>=A?0:Math.max(0,k),need=pace>16?[]:[g,ok(g+way),ok(pace>.6?g+2*way:g-way)];if(pool.length>3&&pace<=16)need.push(ok(pace>.6?g+3*way:g+2*way));if(g===0&&vel)need.push(A,Z-1);if(up)need.push(0)
+    // how many pictures to skip: what the eye needs at this speed, and what this device can really decode
+    const st=pace>12?9:pace>3.4||pace*33>rate?4:pace>1.7||pace*60>rate?2:1;
+    for(const n of need){const q=free();if(!q)return;const old=live(n);if(old&&(old.busy||old.step<=st)||cut[(n+1)*GOP]>have)continue
+      const s=old||pool.filter(s=>!s.busy&&!need.includes(s.g)).sort((a,b)=>(b.g<0?999:far(b.g*GOP,want))-(a.g<0?999:far(a.g*GOP,want)))[0];if(!s)return
+      if(!old){if(s.hold)drop(s);else if(s.has[shown%GOP]&&s.g===(shown/GOP|0))shown=-2;s.g=n;s.has=[]}s.step=st;s.busy=1;flying++;q.n++;if(flying===1)since=performance.now(),done=0
+      const mine=dec;try{TAKE[st].forEach((j,k)=>q.d.decode(chunk(n*GOP+j,k)));q.d.flush().then(()=>{if(mine!==dec)return;s.busy=0;flying--;q.n--;bad=0;done+=TAKE[st].length;const ms=performance.now()-since;if(ms>25&&done>2){rate+=(clamp(done*800/ms,20,400)-rate)*.3;since+=ms;done=0}pump();wake()},()=>{})}catch{broke()}}
     // a small copy of every sixth picture, for fast scrolling
-    if(!flying&&pace<2&&small.size<Z){let n=-1,b=1e9;for(let k=0;k<Z;k++)if(!small.has(k)&&cut[(k+1)*GOP]<=have){const d=far(k*GOP,want);if(d<b){b=d;n=k}}
-      if(n>=0){flying++;const mine=dec;try{for(const i of[n*GOP,n*GOP+1])dec.decode(new EncodedVideoChunk({type:i%GOP?'delta':'key',timestamp:i,data:data.subarray(cut[i],cut[i+1])}));dec.flush().then(()=>{if(mine===dec){flying--;pump()}},()=>{})}catch{broke()}}}}
-  const broke=()=>{const old=dec;dec=null;try{old?.close()}catch{}if(gl.isContextLost())return;if(++bad>4){mode='stills';extra();return}cfg.hardwareAcceleration=cfg.hardwareAcceleration==='prefer-software'?'no-preference':'prefer-software';for(const s of pool){s.busy=0;if(!s.has[GOP-1]){s.g=-1;s.has=[]}}flying=0;setTimeout(()=>{start();wake()},60)}
-  function start(){const d=new VideoDecoder({output:v=>{const i=v.timestamp,g=i/GOP|0,n=i%GOP,s=live(g),full=s&&!s.has[n]&&n%s.step===0,mini=!n&&!small.has(g)
-      if(d===dec&&(full||mini)&&!gl.isContextLost()){gl.bindTexture(gl.TEXTURE_2D,vid);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,v);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.useProgram(split)
-        const into=(t,w)=>{gl.viewport(0,0,w,w);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
-        if(mini){const t=tex(MINI,MINI);gl.bindTexture(gl.TEXTURE_2D,vid);into(t,MINI);small.set(g,t)}if(full){into(s.t[n],size);s.has[n]=1}
-        gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,size,size);wake()}
-      v.close()},error:()=>{if(d===dec)broke()}});d.configure(cfg);dec=d}
-  let cfg,lost=0
-  const texOf=i=>{const s=live(i/GOP|0);return s&&s.has[i%GOP]?s.t[i%GOP]:kept.get(i)}
-  function draw(i){
-    if(i>=LAST&&i<LAST+.5)i=0;const d=i-want;if(d){if(Math.abs(d)<200)way=Math.sign(d);want=i}pace+=(Math.min(40,Math.abs(d))-pace)*.4;pump()
-    let k=texOf(i)?i:-1,pic;if(k<0){let b=1e9;const t=j=>{const d=far(j,i);if(d<b){b=d;k=j}};for(const s of pool)if(s.g>=0)for(let n=0;n<GOP;n++)if(s.has[n])t(s.g*GOP+n);for(const[j,x]of kept)if(x)t(j);if(b>2)for(const g of small.keys()){const d=far(g*GOP,i);if(d<b){b=d;k=g*GOP;pic=small.get(g)}}}
-    pic??=texOf(k);const id=k+(small.get(k/GOP)===pic?.5:0);
-    if(k<0||id===shown||gl.isContextLost())return
-    gl.useProgram(show2);gl.uniform1i(show2.u.v,0);gl.uniform1i(show2.u.s,1);const c=k>=LAST?81:k/4|0,n=k>=LAST?81:(c+1)%81;gl.uniform2f(show2.u.a,c%10,c/10|0);gl.uniform2f(show2.u.b,n%10,n/10|0);gl.uniform1f(show2.u.m,k>=LAST?0:k%4/4);gl.uniform1f(show2.u.on,dark?1:0)
-    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dark);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pic);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
+    if(!flying&&pace<.6&&small.size<Z/3){let n=-1,b=1e9;for(let k=0;k<Z;k+=3)if(!small.has(k)&&cut[(k+1)*GOP]<=have){const d=far(k*GOP,want);if(d<b){b=d;n=k}}
+      if(n>=0){const q=dec[0];flying++;q.n++;const mine=dec;try{q.d.decode(chunk(n*GOP,0));q.d.flush().then(()=>{if(mine===dec){flying--;q.n--;pump()}},()=>{})}catch{broke()}}}}
+  // stopping after every group is the slow part of decoding, so computers use three decoders side by side
+  const free=()=>dec.reduce((a,b)=>b.n<(a?a.n:dec.length>1?1:2)?b:a,null),stop=()=>{const old=dec;dec=null;old?.forEach(q=>{try{q.d.close()}catch{}})}
+  const broke=()=>{stop();if(gl.isContextLost())return;if(++bad>4){mode='stills';extra();return}cfg.hardwareAcceleration=cfg.hardwareAcceleration==='prefer-software'?'no-preference':'prefer-software';if(pool[0].hold!==(cfg.hardwareAcceleration==='prefer-software'))setup();for(const s of pool){s.busy=0;if(!s.has[GOP-1]){drop(s);s.g=-1;s.has=[]}}flying=0;setTimeout(()=>{start();wake()},60)}
+  function start(){stop();const mine=[];for(let k=pool[0].hold?3:1;k--;){const d=new VideoDecoder({output:v=>{const i=v.timestamp,g=i/GOP|0,n=i%GOP,s=live(g),full=s&&!s.has[n]&&n%s.step===0,mini=!n&&g%3===0&&!small.has(g)
+      if(mine===dec&&(full||mini)&&!gl.isContextLost()){
+        if(pool[0].hold&&v.format==='I420'){const w=size,h=size*1.5,b=spare.pop()||new Uint8Array(w*h*1.5);v.copyTo(b,{layout:[{offset:0,stride:w},{offset:w*h,stride:w/2},{offset:w*h*1.25,stride:w/2}]}).then(()=>{v.close();if(mine!==dec||gl.isContextLost())return spare.push(b);if(!n&&g%3===0&&!small.has(g)){const t=tex(MINI,MINI);unpack(b);into(t,MINI);packed();small.set(g,t)}if(live(g)===s&&s&&!s.has[n]&&full){s.t[n]=b;s.has[n]=1}else spare.push(b);wake()},()=>{v.close();spare.push(b)});return}
+        const keep=full&&s.hold;if(mini||!keep)unpack(v);
+        if(mini){const t=tex(MINI,MINI);gl.bindTexture(gl.TEXTURE_2D,vid);into(t,MINI);small.set(g,t)}if(full){if(!keep)into(s.t[n],size);s.has[n]=1}packed();wake();if(keep){s.t[n]=v;return}}
+      v.close()},error:()=>{if(mine===dec)broke()}});d.configure(cfg);mine.push({d,n:0})}dec=mine}
+  const texOf=i=>{const s=live(i/GOP|0),o=open4.find(o=>o.i===i);if(o){o.at=++clock;return o.t}if(!s||!s.has[i%GOP])return kept.get(i);if(!s.hold)return s.t[i%GOP]
+    const n=open4.reduce((a,b)=>b.at<a.at?b:a);unpack(s.t[i%GOP]);into(n.t,size);packed();n.i=i;n.at=++clock;return n.t}
+  function draw(x){
+    let i=Math.round(x);if(x<LAST&&i>=LAST)i=LAST-1
+    if(i>=LAST&&i<LAST+.5)i=0;const d=i-want;if(d){if(Math.abs(d)<500)way=Math.sign(d);want=i}pace+=(Math.min(40,Math.abs(d))-pace)*.4;pump()
+    let k=texOf(i)?i:-1,pic;if(k<0){let b=1e9;const t=j=>{const d=far(j,i);if(d<b){b=d;k=j}};for(const s of pool)if(s.g>=0)for(let n=0;n<GOP;n++)if(s.has[n])t(s.g*GOP+n);for(const[j,x]of kept)if(x)t(j);if(b>8)for(const g of small.keys()){const d=far(g*GOP,i);if(d<b){b=d;k=g*GOP;pic=small.get(g)}}}
+    pic??=texOf(k);const id=k+(small.get(k/GOP)===pic?.5:0)
+    // slow movement: melt into the next picture. Leaving the free spin: melt out of it
+    let two=null,f=0;if(from>=LAST&&i<LAST&&fade<=0&&shown>=LAST)fade=1;if(fade>0){fade-=.12;two=texOf(from);f=two?Math.max(0,fade):0}else from=shown
+    if(!f&&k===i&&i<LAST&&speed>.01&&speed<1.2){const o=x-i,j=i+Math.sign(o);two=j>=0&&j<LAST?texOf(j):null;f=two?clamp((Math.abs(o)-.5)*Math.max(3,.45/speed)+.5,0,.5):0}
+    const mv=Math.round(f*50);if(k<0||id===shown&&mv===mixed&&lift===rose||gl.isContextLost())return;mixed=mv;rose=lift;gl.useProgram(show2);gl.uniform1f(show2.u.h,lift)
+    gl.useProgram(show2);gl.uniform1i(show2.u.v,0);gl.uniform1i(show2.u.s,1);gl.uniform1i(show2.u.z,2);gl.uniform1f(show2.u.f,f);const c=k>=LAST?72:k/12|0,n=k>=LAST?72:c+1;gl.uniform2f(show2.u.a,c%10,c/10|0);gl.uniform2f(show2.u.b,n%10,n/10|0);gl.uniform1f(show2.u.m,k>=LAST?0:k%12/12);gl.uniform1f(show2.u.on,dark?1:0)
+    if(f){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,two)}gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dark);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pic);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
     shown=id;root.classList.add('drawn')}
-  const extra=async()=>{const q=[];for(const s of[20,10,5])for(let i=0;i<LAST;i+=s)q.includes(i)||q.push(i);for(let i=4;i<SPIN;i+=4)q.push(LAST+i);await Promise.all([0,1,2,3].map(async()=>{while(q.length){const i=q.shift();if(!BLOBS.has(i))await photo(i)}}));window.filmReady=performance.now()}
+  const extra=async()=>{const q=[];for(const s of[48,24,12])for(let i=0;i<LAST;i+=s)q.includes(i)||q.push(i);for(let i=5;i<SPIN;i+=5)q.push(LAST+i);await Promise.all([0,1,2,3].map(async()=>{while(q.length){const i=q.shift();if(!BLOBS.has(i))await photo(i)}}));window.filmReady=performance.now()}
   async function load(){
     await Promise.all(POSE.map(photo));if(!self.VideoDecoder){mode='stills';return extra()}
-    try{const r=await fetch(`f/${S}.bin?v=11`,{priority:'low'}),rd=r.body.getReader();let head=new Uint8Array(0)
+    try{const r=await fetch(`f/${S}.bin?v=12`,{priority:'low'}),rd=r.body.getReader();let head=new Uint8Array(0)
       for(;;){const{done,value}=await rd.read();if(done)break
         if(!data){const h=new Uint8Array(head.length+value.length);h.set(head);h.set(value,head.length);head=h;if(h.length<4+N*4+60)continue
           const v=new DataView(h.buffer);cut=[0];for(let i=0;i<N;i++)cut.push(cut[i]+v.getUint32(4+i*4,true));data=new Uint8Array(cut[N]);const b=h.subarray(4+N*4);data.set(b);have=b.length
           let j=0;while(!(b[j]===0&&b[j+1]===0&&b[j+2]===1&&(b[j+3]&31)===7))if(++j>80)throw 0
-          cfg={codec:'avc1.'+[4,5,6].map(k=>b[j+k].toString(16).padStart(2,'0')).join(''),codedWidth:size,codedHeight:size*2,optimizeForLatency:true};const can=async h=>{try{return(await VideoDecoder.isConfigSupported({...cfg,hardwareAcceleration:h})).supported}catch{}};cfg.hardwareAcceleration=matchMedia('(pointer:fine)').matches&&await can('prefer-software')?'prefer-software':'no-preference';if(!await can(cfg.hardwareAcceleration))throw 0;start();mode='video'}
+          cfg={codec:'avc1.'+[4,5,6].map(k=>b[j+k].toString(16).padStart(2,'0')).join(''),codedWidth:size,codedHeight:size*1.5};const can=async h=>{try{return(await VideoDecoder.isConfigSupported({...cfg,hardwareAcceleration:h})).supported}catch{}};cfg.hardwareAcceleration=matchMedia('(pointer:fine)').matches&&await can('prefer-software')?'prefer-software':'no-preference';if(!await can(cfg.hardwareAcceleration))throw 0;if(pool[0].hold!==(cfg.hardwareAcceleration==='prefer-software'))setup();start();mode='video'}
         else{data.set(value,have);have+=value.length}
         wake()}
-      if(have<cut[N])throw 0;window.filmReady=performance.now();if(!was&&scrollY<9){was=1;vel=5;wake()}
+      if(have<cut[N])throw 0;window.filmReady=performance.now()
     }catch{mode='stills';extra()}}
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();root.classList.remove('drawn')});cv.addEventListener('webglcontextrestored',()=>{setup();if(mode==='video'){if(++lost>1){mode='stills';dec=null;extra()}else start()}wake()})
   setup();document.readyState==='complete'?load():addEventListener('load',load)
@@ -168,15 +182,17 @@ function film(){
   let on=0;words[0].classList.add('on');caps[0].classList.add('on')
   const turn=i=>{if(i===on)return;words[on]?.classList.remove('on');caps[on]?.classList.remove('on');on=i;if(words[i]){words[i].classList.add('on');show[i](words[i]);caps[i].classList.add('on')}tags.classList.toggle('on',i===4)}
 
-  let now=scrollY,t0=0,lastTf,lastQ,lastHt,picking=false;const fine=matchMedia('(hover:hover) and (pointer:fine)').matches
+  let now=scrollY,t0=0,lastTf,lastQ,lastHt,was2=0,picking=false;const fine=matchMedia('(hover:hover) and (pointer:fine)').matches
   function frame(t){
-    tick=0;const dt=Math.min(50,t-t0||16);t0=t;const k=1-Math.pow(.0009,dt/1000*1.9)
-    const y=scrollY;{const g=(y-now)*k,m=Math.max(V*.105*dt/16,Math.abs(y-now)*.13);now+=clamp(g,-m,m)}if(Math.abs(y-now)<.4)now=y
-    if(pick.q.length){const d=pick.q[0]-pick.f,v=(pick.q.length>1?Math.max(.8,Math.abs(d)*.1):.62)*dt/16;if(Math.abs(d)<=v){pick.f=pick.q[0];pick.q.shift()}else pick.f+=Math.sign(d)*v}
-    const[a,b,u]=at(now),e=ease(u);let x=mix(a.f(),b.f(),a.beat===b.beat&&a.beat<5?u:e)
+    tick=0;const dt=Math.min(50,t-t0||16);t0=t;const k=1-Math.exp(-dt/115)
+    const y=scrollY;{const g=(y-now)*k,m=Math.max(V*.105*dt/16,Math.abs(y-now)*.13);now+=clamp(g,-m,m)}if(Math.abs(y-now)<.3)now=y
+    if(pick.q.length){const d=pick.q[0]-pick.f,v=(pick.q.length>1?Math.max(2.1,Math.abs(d)*.1):1.65)*dt/16;if(Math.abs(d)<=v){pick.f=pick.q[0];pick.q.shift()}else pick.f+=Math.sign(d)*v}
+    const[a,b,u]=at(now),e=ease(u);let x=mix(a.f(),b.f(),b.beat<5||a.beat===6?u:e);speed+=(Math.abs(x-was2)-speed)*.35;was2=x
+    // on the first screen the wheel floats a little, its shadow stays on the ground
+    {const c=ease(clamp(1-now/(V*.3)));lift=c?c*(.011-.009*Math.cos(t/760)):0}
     // wheel spins freely while it is whole
     const whole=x<.5||x>LAST-.5;if(!held)vel*=Math.pow(.978,dt/16);if(!whole){vel=0;spin=0}
-    if(whole){if(!held)spin+=vel*dt/16*.2;if(Math.abs(vel)<.25&&!held){vel=0;spin+=(Math.round(spin)-spin)*.15}if(Math.abs(spin-Math.round(spin))<.03&&!vel)spin=Math.round(spin);spin=(spin%SPIN+SPIN)%SPIN;const s=Math.round(spin)%SPIN;draw(s?LAST+s:0)}else draw(Math.round(x))
+    if(whole){if(!held)spin+=vel*dt/16*.2;if(Math.abs(vel)<.25&&!held){vel=0;spin+=(Math.round(spin)-spin)*.15}if(Math.abs(spin-Math.round(spin))<.03&&!vel)spin=Math.round(spin);spin=(spin%SPIN+SPIN)%SPIN;const s=Math.round(spin)%SPIN;draw(s?LAST+s:0)}else draw(now===y&&!pick.q.length?Math.round(x):x)
     // place
     const A=a.r(),Z=b.r();px+=(tx-px)*.08;py+=(ty-py)*.08;const pull=whole?1:.5,X=mix(A[0],Z[0],e)+px*14*pull,Y=mix(A[1],Z[1],a.beat===1&&b.beat===2?ease(clamp(u*2.4)):a.beat===2&&b.beat===3?ease(clamp(u*2.4-1.4)):e)+(A[1]<=0&&!whole?0:py*8*pull),S=mix(A[2],Z[2],e)
     const tf=`translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,0) scale(${(S/cv.width).toFixed(4)})`;if(tf!==lastTf)cv.style.transform=lastTf=tf
@@ -188,7 +204,7 @@ function film(){
     const d=WIPE[Math.min(5,a.beat)],lit=(d==='up'?w>.93:d==='down'?w>.05:d==='right'?w>.1:w>.9)?cb:ca,ht=lit[1]?'#fff4e2':'#14110f';if(ht!==lastHt)head.style.setProperty('--ht',lastHt=ht)
     const pt=(a.beat===5?ca:cb)[1]?'#fff4e2':'#14110f';if(a.beat>=4&&b.beat>=5&&problem.style.getPropertyValue('--pt')!==pt&&!(b.beat===6))problem.style.setProperty('--pt',pt)
     turn(u<.2?a.beat:u>.72?b.beat:a.beat===b.beat?a.beat:-1)
-    if(now!==y||pick.q.length||Math.abs(vel)>0||held||Math.abs(tx-px)>.01||Math.abs(ty-py)>.01||spin%1||pace>.5)wake()}
+    if(now!==y||pick.q.length||Math.abs(vel)>0||held||Math.abs(tx-px)>.01||Math.abs(ty-py)>.01||spin%1||pace>.5||fade>0||mixed||lift)wake()}
   wake=()=>{if(!tick)tick=requestAnimationFrame(frame)}
   addEventListener('scroll',wake,{passive:true});let rt;const re=()=>{measure();wake()};addEventListener('resize',()=>{re();clearTimeout(rt);rt=setTimeout(re,250)})
   new ResizeObserver(()=>{measure();wake()}).observe($('main'))
