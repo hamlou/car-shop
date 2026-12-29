@@ -1,7 +1,7 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
 const root=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t)
-const LAST=142,STOP={open:0,tires:40,brakes:68,springs:88,all:118},SKIN={red:['#c92c14',1],yellow:['#f4b61a',0],blue:['#b9cfd6',0],green:['#123c3a',1],sand:['#dccfb8',0]}
+const LAST=324,SPIN=48,GOP=6,STOP={open:0,tires:74,brakes:146,springs:214,all:284},PLAY={open:[0,0],tires:[64,84],brakes:[132,168],springs:[200,236],all:[284,284]},SKIN={red:['#c92c14',1],yellow:['#f4b61a',0],blue:['#b9cfd6',0],green:['#123c3a',1],sand:['#dccfb8',0]}
 
 // what the car is doing
 const WHAT=[['It squeals when I brake','brakes','blue','Usually worn brake pads.','A small metal tab touches the disc when the pads get thin. Changed early, the discs can often stay.','Hi, my car squeals when I brake. When could you look at it?'],
@@ -9,77 +9,158 @@ const WHAT=[['It squeals when I brake','brakes','blue','Usually worn brake pads.
 ['It clunks over bumps','springs','green','Often a worn strut or mount.','The spring and strut hold the car’s weight. When a joint wears out, you hear it on every bump.','Hi, my car clunks over bumps. When could you look at it?'],
 ['A tire keeps losing air','tires','yellow','A nail, a valve or the rim.','We find the leak first. A small hole in the tread can usually be repaired without a new tire.','Hi, one of my tires keeps losing air. When could you look at it?'],
 ['The brake pedal feels soft','brakes','blue','Have this one checked now.','A soft pedal can mean air or a leak in the brake line. Please call us before you drive it any further.','Hi, my brake pedal feels soft. Can I speak to you today?'],
+['A warning light is on','all','sand','Which one do you see?','',''],
 ['Something else','all','sand','Tell us in your own words.','A noise, a light or a smell is enough to start. We will ask the right questions.','Hi, I have a problem with my car. When could you look at it?']]
-let pick={f:STOP.brakes,to:STOP.brakes,skin:'blue'}
+let pick={f:PLAY.brakes[1]-6,q:[],skin:'blue'}
+// dashboard lights
+const LIGHTS=[['Brake','M24 12a12 12 0 1 0 0 24 12 12 0 0 0 0-24M10 11a19 19 0 0 0 0 26M38 11a19 19 0 0 1 0 26M24 18v8M24 30v.5','Stop when it is safe.','Check that the parking brake is off. If the light stays on, do not drive it. Call us.'],
+['Oil pressure','M8 21l7 3 2 11h17l7-13-7 2-3-3H21l-3 3-10-6zM23 21v-4M19 16h8M43 28v3','Stop the engine now.','Driving with low oil pressure can ruin an engine in minutes. Call us before you start it again.'],
+['Overheating','M24 9v18M24 13h6M24 19h6M24 27a4 4 0 1 0 0 8 4 4 0 0 0 0-8M7 39q4-4 8.500 0t8.500 0 8.500 0 8.500 0','Stop and let it cool.','Do not open the radiator cap while it is hot. Call us and we will tell you what to do next.'],
+['Battery','M8 16h32v20H8zM13 16v-4h6v4M29 16v-4h6v4M13 25h7M28 25h7M31.500 21.500v7','Come in today.','The battery is not being charged. The car can stop once the battery is empty.'],
+['Tire pressure','M15 38c-9-9-8-22-3-28M33 38c9-9 8-22 3-28M12 38h24M24 14v13M24 32v.5','Check it today.','Put air in to the number shown inside the driver’s door. If it comes back, there is a leak.'],
+['Engine','M12 20h6v-4h-3v-3h14v3h-3v4h6l4 5h3v-4h3v14h-3v-4h-3v5H19l-5-5h-2zM8 21v12M8 27h4','Book it this week.','If the light is steady, you can usually drive in. If it is flashing, stop and call us.']]
+function lights(){const out=el('p',{className:'mean'});out.setAttribute('role','status')
+  const b=LIGHTS.map(([n,d,h,t],i)=>{const x=el('button',{type:'button',onclick:()=>{b.forEach(k=>k.setAttribute('aria-pressed',k===x));out.replaceChildren(el('strong',{},h),' '+t);lamp=n}});x.innerHTML=`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${d}"/></svg>${n}`;x.setAttribute('aria-pressed',false);return x})
+  return el('div',{className:'lights'},el('div',{},...b),out)}
+let lamp=''
+const fill=n=>{$('#what').value=n;if(lamp&&n.startsWith('A warning'))$('#car').dataset.lamp=lamp;job()}
 const boxes=WHAT.map(([n,part,skin,h,t,m],i)=>{
-  const d=el('details',{name:'what',open:i===0},el('summary',{},n),el('div',{className:'a'},el('p',{},el('strong',{},h),' '+t),el('a',{className:'btn',href:'sms:+13075550100?&body='+encodeURIComponent(m)},'Text this to the shop')))
-  d.addEventListener('toggle',()=>{if(!d.open)return;boxes.forEach(b=>b!==d&&(b.open=false));pick.to=STOP[part];pick.skin=skin;measure();wake()});return d})
+  const d=el('details',{name:'what',open:i===0},el('summary',{},n),el('div',{className:'a'},el('p',{},el('strong',{},h),' '+t),...(m?[]:[lights()]),el('div',{className:'two'},el('a',{className:'btn',href:'#book',onclick:()=>fill(n)},'Book this repair'),el('a',{className:'lnk',href:'sms:+13075550100?&body='+encodeURIComponent(m||'Hi, a warning light came on in my car. When could you look at it?')},'Text the shop'))))
+  d.addEventListener('toggle',()=>{if(!d.open)return;boxes.forEach(b=>b!==d&&(b.open=false));pick.q=[...PLAY[part]];pick.skin=skin;measure();wake()});return d})
 $('.list').append(...boxes)
 
 // opening hours, in the shop's own time
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],OPEN=[null,[8,17.5],[8,17.5],[8,17.5],[8,17.5],[8,17.5],[9,13]]
 const say=h=>`${(h|0)%12||12}${h%1?':30':''} ${h<12?'am':'pm'}`
-{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',weekday:'long',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value])),d=DAYS.indexOf(p.weekday),h=+p.hour+p.minute/60,o=OPEN[d]
-let t;if(o&&h>=o[0]&&h<o[1])t=`Open now, until ${say(o[1])}`;else{let k=o&&h<o[0]?0:1;while(!OPEN[(d+k)%7])k++;t=`Closed now. We open ${k?k===1?'tomorrow':DAYS[(d+k)%7]:'today'} at ${say(OPEN[(d+k)%7][0])}`}
+const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',weekday:'long',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value])),d=DAYS.indexOf(p.weekday),h=+p.hour+p.minute/60,o=OPEN[d]
+{let t;if(o&&h>=o[0]&&h<o[1])t=`Open now, until ${say(o[1])}`;else{let k=o&&h<o[0]?0:1;while(!OPEN[(d+k)%7])k++;t=`Closed now. We open ${k?k===1?'tomorrow':DAYS[(d+k)%7]:'today'} at ${say(OPEN[(d+k)%7][0])}`}
 $('#now').textContent=t
 $('tbody').append(...[1,2,3,4,5,6,0].map(i=>el('tr',{className:i===d?'today':''},el('th',{scope:'row'},DAYS[i]),el('td',{},OPEN[i]?`${say(OPEN[i][0])} to ${say(OPEN[i][1])}`:'Closed'))))}
 
 let hush
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="tel:"],a[href^="sms:"]');if(!a)return;e.preventDefault();const s=$('#say');s.textContent=a.href.startsWith('tel:')?'This is an example. On your website, this button calls your shop.':'This is an example. On your website, this button opens a text message to your shop.';s.classList.add('on');clearTimeout(hush);hush=setTimeout(()=>s.classList.remove('on'),4500)})
-$$('a[href="#problem"],a[href="#top"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const y=a.hash==='#top'?0:$('#problem').offsetTop;scrollTo({top:y,behavior:calm||Math.abs(y-scrollY)>innerHeight*2?'instant':'smooth'});wake()}))
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="tel:"],a[href^="sms:"],a[href^="geo:"]');if(!a)return;e.preventDefault();const s=$('#say');s.textContent=a.href.startsWith('tel:')?'This is an example. On your website, this button calls your shop.':a.href.startsWith('sms:')?'This is an example. On your website, this button opens a text message to your shop.':'This is an example. On your website, this button opens the way to your shop on a map.';s.classList.add('on');clearTimeout(hush);hush=setTimeout(()=>s.classList.remove('on'),4500)})
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const y=a.hash==='#top'?0:$(a.hash).offsetTop;scrollTo({top:y,behavior:calm||Math.abs(y-scrollY)>innerHeight*2?'instant':'smooth'});wake()})
 
 // part names on the exploded view
-const TAGS=[['Spring',.2606,.2687,'up',.07],['Caliper',.4753,.4619,'up',.17],['Tire',.7191,.3491,'up',.07],['Bolts',.9018,.5537,'up',.13],['Disc',.3539,.6099,'dn',.12],['Rim',.5352,.6717,'dn',.09]]
+const TAGS=[['Spring',.2606,.2687,'up',.07],['Caliper',.4753,.4619,'up',.17],['Tire',.7191,.3491,'up',.07],['Bolts',.9078,.5671,'up',.13],['Disc',.3539,.6099,'dn',.12],['Rim',.5352,.6717,'dn',.09]]
 $('.tags').append(...TAGS.map(([n,x,y,d,h],i)=>{const l=el('li',{className:d},n);l.style.cssText=`left:${x*100}%;${d==='up'?`bottom:calc(${(1-y)*100}% + var(--h) + 6px)`:`top:calc(${y*100}% + var(--h) + 6px)`};--h:calc(var(--s)*${h});--i:${i}`;return l}))
 
-const small=matchMedia('(max-width:900px)'),dir=()=>small.matches?'b':'a',src=(s,i)=>`f/${s}/${String(i).padStart(4,'0')}.webp`
-if(calm){$$('.beat').forEach(b=>{const s=$('.slot',b);if(!$('img',s))s.prepend(el('img',{src:src(dir(),STOP[b.dataset.beat]),alt:'',loading:'lazy',width:960,height:960}));const n=STOP[b.dataset.beat],h=el('i',{className:'sh'});h.style.setProperty('--x',n%13/12*100+'%');h.style.setProperty('--y',(n/13|0)/12*100+'%');s.prepend(h)})}
-else film()
-function measure(){}
-function wake(){}
+// booking: the shop's phone shows the request while you fill it in
+const form=$('#job'),next=[];for(let k=0;next.length<6;k++){const w=(d+k)%7;if(!OPEN[w])continue;const t=[8,9.5,11,13,14.5,16].filter(t=>t<OPEN[w][1]&&(k||t>h+.5));if(t.length)next.push({k,w,t,date:new Date(Date.UTC(+p.year,p.month-1,+p.day+k,12))})}
+const short=x=>x.k===0?'Today':x.k===1?'Tomorrow':DAYS[x.w].slice(0,3)+' '+x.date.getUTCDate()
+const chips=(name,list,on)=>list.map(([v,l],i)=>el('label',{},el('input',{type:'radio',name,value:v,required:true,checked:i===on}),el('span',{},l)))
+const times=()=>{const x=next[+form.day.value],o=form.time?.value,l=x.t.map(t=>[t,say(t)]);$('#times').replaceChildren(...chips('time',l,Math.max(0,l.findIndex(t=>t[0]==o))))}
+$('#what').append(...WHAT.map(w=>el('option',{},w[0])));$('#days').append(...chips('day',next.map((x,i)=>[i,short(x)]),0));times()
+let photoUrl='',state='';const card=$('#msg'),reply=$('#reply'),ok=$('#ok'),turnTo=s=>{state=s;form.dataset.state=s;$('.phone').dataset.state=s}
+const slot=()=>{const x=next[+form.day.value];return`${x.k<2?short(x).toLowerCase():DAYS[x.w]} at ${say(+form.time.value)}`}
+function job(){
+  const v=k=>form[k].value.trim(),l=$('#car').dataset.lamp,row=(a,b)=>b?[el('dt',{},a),el('dd',{},b)]:[]
+  card.replaceChildren(...row('Problem',v('what')+(l&&v('what').startsWith('A warning')?`: ${l.toLowerCase()}`:'')),...row('Drop off',slot().replace(/^./,c=>c.toUpperCase())),...row('Car',v('car')),...row('Name',v('who')),...row('Phone',v('tel')))
+  if(photoUrl)card.append(el('img',{src:photoUrl,alt:'Photo the customer added'}))}
+form.addEventListener('input',e=>{if(e.target.name==='day')times();e.target.closest('.f')?.classList.remove('bad');job()})
+$('#pic').addEventListener('change',e=>{const f=e.target.files[0];if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=f?URL.createObjectURL(f):'';$('#picname').textContent=f?'Change the photo':'Add a photo';job()})
+form.addEventListener('submit',e=>{e.preventDefault();const miss=['car','who','tel'].filter(k=>k==='tel'?form[k].value.replace(/\D/g,'').length<7:!form[k].value.trim());['car','who','tel'].forEach(k=>form[k].closest('.f').classList.toggle('bad',miss.includes(k)));if(miss.length)return form[miss[0]].focus()
+  turnTo('sent');reply.textContent=`Your request is with the shop. They have it for ${slot()}.`;if(innerWidth<900||innerHeight>innerWidth)$('.shop').scrollIntoView({behavior:calm?'instant':'smooth',block:'center'});ok.focus({preventScroll:true})})
+ok.addEventListener('click',()=>{turnTo('booked');reply.textContent=`Booked. See you ${slot()}.`;if(innerWidth<900||innerHeight>innerWidth)$('#done').scrollIntoView({behavior:calm?'instant':'smooth',block:'center'})})
+$('#again').addEventListener('click',()=>{form.reset();delete $('#car').dataset.lamp;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl='';$('#picname').textContent='Add a photo';times();turnTo('');job();$('#what').focus()})
+$('#cal').addEventListener('click',()=>{const x=next[+form.day.value],t=+form.time.value,z=n=>String(n).padStart(2,'0'),D=x.date,at=t=>`${D.getUTCFullYear()}${z(D.getUTCMonth()+1)}${z(D.getUTCDate())}T${z(t|0)}${t%1?'30':'00'}00`,u=URL.createObjectURL(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Example//Car shop//EN','BEGIN:VEVENT',`UID:${Date.now()}@example`,`DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,'')}`,`DTSTART;TZID=America/Denver:${at(t)}`,`DTEND;TZID=America/Denver:${at(t+.5)}`,'SUMMARY:Drop the car at Northgate Auto Repair (example)','LOCATION:14 Example Street','END:VEVENT','END:VCALENDAR'].join('\r\n')],{type:'text/calendar'}));el('a',{href:u,download:'car-repair.ics'}).click();setTimeout(()=>URL.revokeObjectURL(u),2e3)})
+job()
+
+// follow your car: say yes or no to a repair from the phone
+const track=$('#follow'),step=n=>$$('.steps li',track).forEach((l,i)=>{l.className=i<n?'past':i===n?'here':'';i===n?l.setAttribute('aria-current','step'):l.removeAttribute('aria-current')})
+$$('[data-say]',track).forEach(b=>b.addEventListener('click',()=>{const y=b.dataset.say;track.dataset.say=y;step(y==='yes'?3:y==='no'?4:2);$('#news').textContent={yes:'Thank you. We are fitting the new pads now. We text you when the car is ready.',no:'No problem. We leave the pads as they are and close it up. You can pick the car up today.',back:''}[y]}))
+step(2)
+
+const solid=()=>root.classList.toggle('solid',calm||scrollY>$('#problem').offsetTop+24);addEventListener('scroll',solid,{passive:true});solid()
+const bar=$('#bar');if('IntersectionObserver'in self){const seen=new Set;const io=new IntersectionObserver(l=>{l.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));bar.classList.toggle('on',seen.has($('#problem'))||seen.has($('#follow'))||seen.has($('#visit')))},{rootMargin:'-55% 0px -40% 0px'});['#problem','#book','#follow','#visit'].forEach(q=>io.observe($(q)))}
+
+const still=i=>`f/s/${String(i).padStart(4,'0')}.webp`
+function plain(){$$('.beat').forEach(b=>{const s=$('.slot',b),n=STOP[b.dataset.beat],k=n/4|0;if(!$('img',s))s.prepend(el('img',{src:still(n),alt:'',loading:'lazy',width:720,height:720}));const h=el('i',{className:'sh'});h.style.setProperty('--x',k%10/9*100+'%');h.style.setProperty('--y',(k/10|0)/8*100+'%');s.prepend(h)})}
+let measure=()=>{},wake=()=>{}
+const cv=$('#cv'),gl=!calm&&cv.getContext('webgl',{alpha:true,antialias:false,depth:false})
+gl?film():plain()
 function film(){
   root.classList.add('film')
-  const cv=$('#cv'),cx=cv.getContext('2d'),[P,Q]=$$('#bg i'),beats=$$('.beat'),slots=beats.map(b=>$('.slot',b)),problem=$('#problem'),visit=$('#visit'),road=$('#road'),tags=$('.tags'),spinBox=$('#spin')
+  const [P,Q]=$$('#bg i'),beats=$$('.beat'),slots=beats.map(b=>$('.slot',b)),problem=$('#problem'),visit=$('#visit'),tags=$('.tags'),spinBox=$('#spin')
   const words=beats.map(b=>$('.word',b)),caps=beats.map(b=>$('.cap',b)),NAMES=['red','yellow','blue','green','sand']
-  let V,W,K=[],set,step=1,B=[],M=new Map,run=0,busy=0,want=0,f=0,last='',tick=0,seen=-1,drawnKey='',spin=0,vel=0,held=0,px=0,py=0,tx=0,ty=0,was=0
+  let V,W,K=[],f=0,last='',tick=0,spin=0,vel=0,held=0,px=0,py=0,tx=0,ty=0,was=0
   // timeline: scroll position, picture, place, colour, and how the next colour comes in
   measure=()=>{
     V=innerHeight;W=root.clientWidth
     const fixed=s=>{const r=s.getBoundingClientRect();return()=>[r.left,r.top,r.width]},flow=s=>{const r=s.getBoundingClientRect(),y=r.top+scrollY;return()=>[r.left,y-scrollY,r.width]}
     const R=slots.map(fixed),top=problem.offsetTop,vt=visit.offsetTop,H=V
-    const A=[[0,.12],[1.05,1.75],[2.65,3.3],[4.0,4.65],[5.45,6.25]]
-    K=[];A.forEach(([a,b],i)=>{for(const y of[a,b])K.push({y:y*H,f:()=>Object.values(STOP)[i],r:R[i],skin:NAMES[i],beat:i})})
+    const A=[[0,.12],[1,1.85],[2.7,3.75],[4.5,5.5],[6.3,6.95]]
+    K=[];A.forEach(([a,b],i)=>{[a,b].forEach((y,n)=>K.push({y:y*H,f:()=>Object.values(PLAY)[i][n],r:R[i],skin:NAMES[i],beat:i}))})
     const pr=flow($('.slot',problem)),vr=flow($('.slot',visit)),end=root.scrollHeight-V
-    K.push({y:Math.max(top,6.9*H),f:()=>pick.f,r:pr,skin:pick.skin,beat:5},{y:Math.max(top+1,vt-V),f:()=>pick.f,r:pr,skin:pick.skin,beat:5},{y:Math.min(vt,end),f:()=>LAST,r:vr,skin:'red',beat:6},{y:Math.max(vt,end)+1,f:()=>LAST,r:vr,skin:'red',beat:6})
+    const bt=$('#book').offsetTop,go=Math.min(vt,end)
+    K.push({y:top,f:()=>pick.f,r:pr,skin:pick.skin,beat:5},{y:bt,f:()=>pick.f,r:pr,skin:pick.skin,beat:5},{y:bt+1,f:()=>STOP.all,r:vr,skin:'red',beat:6},{y:Math.max(bt+2,vt-V*.9),f:()=>STOP.all,r:vr,skin:'red',beat:6},{y:go,f:()=>LAST,r:vr,skin:'red',beat:6},{y:Math.max(vt,end)+1,f:()=>LAST,r:vr,skin:'red',beat:6})
     last=''}
   const WIPE=['up','right','down','up','up','up'],off={up:[0,1],down:[0,-1],right:[-1,0],left:[1,0]}
   function at(y){let i=0;while(i<K.length-2&&K[i+1].y<=y)i++;const a=K[i],b=K[i+1];return[a,b,clamp((y-a.y)/Math.max(1,b.y-a.y))]}
 
-  // pictures
-  const order=()=>{const o=[0,40,68,88,118],add=i=>o.includes(i)||o.push(i);for(let i=0;i<LAST;i+=8)add(i);for(let i=1002;i<1024;i+=2)add(i);for(const s of[4,2,1])if(s>=step)for(let i=0;i<LAST;i+=s)add(i);for(let i=1001;i<1024;i++)add(i);return o}
-  const norm=i=>i===LAST||i===1000||i===1024?0:i
-  const near=(ok,i)=>{if(i>=1000){for(let d=0;d<24;d++)for(const k of[1000+(i-1000-d+24)%24,1000+(i-1000+d)%24])if(ok(norm(k)))return norm(k);return -1}for(let d=0;d<=LAST;d++){if(i-d>=0&&ok(norm(i-d)))return norm(i-d);if(i+d<=LAST&&ok(norm(i+d)))return norm(i+d)}return -1}
-  const open=(i,r)=>{busy++;M.set(i,null);createImageBitmap(B[i]).then(b=>{if(r!==run)return b.close();busy--;if(i!==0&&seen>=0&&gap(i,want)>5*step&&near(k=>B[k],want)!==i){b.close();M.delete(i)}else M.set(i,b);wake()},()=>{if(r===run){busy--;M.delete(i);B[i]=0}})}
-  const gap=(a,b)=>a>=1000&&b>=1000?Math.min(Math.abs(a-b),24-Math.abs(a-b)):a===0&&(b>=1000||b>LAST-12)?0:a>=1000&&(b<4||b>LAST-4)?4:Math.abs(a-b)
-  function stock(){
-    const n=near(i=>B[i],want);for(const[k,b]of M)if(b&&k!==0&&k!==seen&&k!==n&&gap(k,want)>5*step){b.close();M.delete(k)}
-    const up=want>=1000;for(let d=0;d<=(up?3:4)&&busy<3;d++)for(let i of up?[1000+(want-1000+d)%24,1000+(want-1000-d+24)%24]:[want+d*step,want-d*step]){i=norm(i);if(i>=0&&B[i]&&!M.has(i)&&busy<3)open(i,run)}
-    if(n>=0&&!M.has(n)&&busy<4)open(n,run)}
+  // the 3D is a 60 pictures a second video; the lower half of every picture is its cut-out mask
+  const S=Math.min(innerHeight,innerWidth*1.2)*devicePixelRatio>1250&&innerWidth>900&&!(navigator.deviceMemory<8)&&navigator.hardwareConcurrency>=8?'a':'b',N=LAST+SPIN,far=(a,b)=>{const A=a>=LAST,B=b>=LAST,d=Math.abs(a-b);return A&&B?Math.min(d,SPIN-d):A||B?(A?b:a)===0?Math.min(A?a-LAST:b-LAST,N-(A?a:b)):400:Math.min(d,LAST-d+3)}
+  let size=S==='a'?960:720,pool=[],kept=new Map,split,show2,quad,fbo,vid,dark,shown=-1,want=0,way=1,pace=0,small=new Map,dec,flying=0,bad=0,mode='wait',data,cut,have=0
+  const BLOBS=new Map
+  const prog=(f,n)=>{const p=gl.createProgram();for(const[t,c]of[[gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 u;'+f]]){const s=gl.createShader(t);gl.shaderSource(s,c);gl.compileShader(s);gl.attachShader(p,s)}gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);p.u=Object.fromEntries(n.map(k=>[k,gl.getUniformLocation(p,k)]));return p}
+  const tex=(w,h)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);if(w)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);return t}
+  function setup(){
+    cv.width=cv.height=size;pool=[0,1,2].map(()=>({g:-1,busy:0,step:9,has:[],t:Array.from({length:GOP},()=>tex(size,size))}));kept=new Map;small=new Map;flying=0;shown=-1
+    split=prog('uniform sampler2D v;void main(){float y=min(u.y*.5,.4992);float a=clamp((texture2D(v,vec2(u.x,max(u.y*.5+.5,.5008))).g-.035)/.93,0.,1.);gl_FragColor=vec4(min(texture2D(v,vec2(u.x,y)).rgb,vec3(a)),a);}',['v'])
+    show2=prog('uniform sampler2D v,s;uniform vec2 a,b;uniform float m,on;float q(vec2 k){return texture2D(s,(k+mix(vec2(.006),vec2(.994),vec2(u.x,1.-u.y)))/vec2(10.,9.)).r;}void main(){vec4 c=texture2D(v,vec2(u.x,1.-u.y));float d=on*max(0.,mix(q(a),q(b),m)-.012);gl_FragColor=vec4(c.rgb,c.a+d*(1.-c.a));}',['v','s','a','b','m','on'])
+    quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)
+    fbo=gl.createFramebuffer();vid=tex(size,size*2);dark=null;gl.viewport(0,0,size,size);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1)
+    fetch('f/shadow.webp').then(r=>r.blob()).then(createImageBitmap).then(b=>{dark=tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,b);b.close();shown=-1;wake()}).catch(()=>{})
+    for(const[i,b]of BLOBS)if(POSE.includes(i))open(i,b)}
+  const MINI=320,POSE=Object.values(STOP)
+  const open=(i,b)=>{kept.set(i,null);createImageBitmap(b,{premultiplyAlpha:'premultiply'}).then(m=>{const t=tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,m);m.close();kept.set(i,t);wake()},()=>kept.delete(i))}
+  const photo=async i=>{try{const r=await fetch(still(i>=LAST?1000+i-LAST:i),{priority:POSE.includes(i)?'auto':'low'});if(r.ok){const b=await r.blob();BLOBS.set(i,b);if(POSE.includes(i))open(i,b);else wake()}}catch{}}
+  const live=g=>pool.find(s=>s.g===g)
+  // decode the group of 6 pictures you are in, then the next one in your direction, then the one behind
+  function pump(){
+    if(mode==='stills'){const near=[...BLOBS.keys()].sort((a,b)=>far(a,want)-far(b,want)).slice(0,5);for(const[i,t]of kept)if(t&&!POSE.includes(i)&&i!==shown&&!near.includes(i)){gl.deleteTexture(t);kept.delete(i)}for(const i of near)if(!kept.has(i))open(i,BLOBS.get(i));return}
+    if(mode!=='video'||!dec)return
+    const g=want/GOP|0,A=LAST/GOP,Z=N/GOP,up=g>=A,ok=k=>up?A+(k-A+Z-A)%(Z-A):k>=A?0:Math.max(0,k),need=pace>4?[]:[g,ok(g+way),ok(g-way)];if(g===0&&vel)need.push(A,Z-1);if(up)need.push(0)
+    const st=pace>1.8?2:1
+    for(const n of need){if(flying>=2)return;const old=live(n);if(old&&(old.busy||old.step<=st)||cut[(n+1)*GOP]>have)continue
+      const s=old||pool.filter(s=>!s.busy&&!need.slice(0,3).includes(s.g)).sort((a,b)=>(b.g<0?999:far(b.g*GOP,want))-(a.g<0?999:far(a.g*GOP,want)))[0];if(!s)return
+      if(!old){if(s.t.includes(texOf(shown)))shown=-2;s.g=n;s.has=[]}s.step=st;s.busy=1;flying++
+      const mine=dec;try{for(let k=0;k<=6-st;k++){const i=n*GOP+k;dec.decode(new EncodedVideoChunk({type:k?'delta':'key',timestamp:i,data:data.subarray(cut[i],cut[i+1])}))}dec.flush().then(()=>{if(mine!==dec)return;s.busy=0;flying--;bad=0;pump();wake()},()=>{})}catch{broke()}}
+    // a small copy of every sixth picture, for fast scrolling
+    if(!flying&&pace<2&&small.size<Z){let n=-1,b=1e9;for(let k=0;k<Z;k++)if(!small.has(k)&&cut[(k+1)*GOP]<=have){const d=far(k*GOP,want);if(d<b){b=d;n=k}}
+      if(n>=0){flying++;const mine=dec;try{for(const i of[n*GOP,n*GOP+1])dec.decode(new EncodedVideoChunk({type:i%GOP?'delta':'key',timestamp:i,data:data.subarray(cut[i],cut[i+1])}));dec.flush().then(()=>{if(mine===dec){flying--;pump()}},()=>{})}catch{broke()}}}}
+  const broke=()=>{const old=dec;dec=null;try{old?.close()}catch{}if(gl.isContextLost())return;if(++bad>4){mode='stills';extra();return}cfg.hardwareAcceleration=cfg.hardwareAcceleration==='prefer-software'?'no-preference':'prefer-software';for(const s of pool){s.busy=0;if(!s.has[GOP-1]){s.g=-1;s.has=[]}}flying=0;setTimeout(()=>{start();wake()},60)}
+  function start(){const d=new VideoDecoder({output:v=>{const i=v.timestamp,g=i/GOP|0,n=i%GOP,s=live(g),full=s&&!s.has[n]&&n%s.step===0,mini=!n&&!small.has(g)
+      if(d===dec&&(full||mini)&&!gl.isContextLost()){gl.bindTexture(gl.TEXTURE_2D,vid);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,v);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.useProgram(split)
+        const into=(t,w)=>{gl.viewport(0,0,w,w);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+        if(mini){const t=tex(MINI,MINI);gl.bindTexture(gl.TEXTURE_2D,vid);into(t,MINI);small.set(g,t)}if(full){into(s.t[n],size);s.has[n]=1}
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,size,size);wake()}
+      v.close()},error:()=>{if(d===dec)broke()}});d.configure(cfg);dec=d}
+  let cfg,lost=0
+  const texOf=i=>{const s=live(i/GOP|0);return s&&s.has[i%GOP]?s.t[i%GOP]:kept.get(i)}
+  function draw(i){
+    if(i>=LAST&&i<LAST+.5)i=0;const d=i-want;if(d){if(Math.abs(d)<200)way=Math.sign(d);want=i}pace+=(Math.min(40,Math.abs(d))-pace)*.4;pump()
+    let k=texOf(i)?i:-1,pic;if(k<0){let b=1e9;const t=j=>{const d=far(j,i);if(d<b){b=d;k=j}};for(const s of pool)if(s.g>=0)for(let n=0;n<GOP;n++)if(s.has[n])t(s.g*GOP+n);for(const[j,x]of kept)if(x)t(j);if(b>2)for(const g of small.keys()){const d=far(g*GOP,i);if(d<b){b=d;k=g*GOP;pic=small.get(g)}}}
+    pic??=texOf(k);const id=k+(small.get(k/GOP)===pic?.5:0);
+    if(k<0||id===shown||gl.isContextLost())return
+    gl.useProgram(show2);gl.uniform1i(show2.u.v,0);gl.uniform1i(show2.u.s,1);const c=k>=LAST?81:k/4|0,n=k>=LAST?81:(c+1)%81;gl.uniform2f(show2.u.a,c%10,c/10|0);gl.uniform2f(show2.u.b,n%10,n/10|0);gl.uniform1f(show2.u.m,k>=LAST?0:k%4/4);gl.uniform1f(show2.u.on,dark?1:0)
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dark);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pic);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
+    shown=id;root.classList.add('drawn')}
+  const extra=async()=>{const q=[];for(const s of[20,10,5])for(let i=0;i<LAST;i+=s)q.includes(i)||q.push(i);for(let i=4;i<SPIN;i+=4)q.push(LAST+i);await Promise.all([0,1,2,3].map(async()=>{while(q.length){const i=q.shift();if(!BLOBS.has(i))await photo(i)}}));window.filmReady=performance.now()}
   async function load(){
-    if(!dark)shade().catch(()=>{});const s=dir();if(s===set)return;set=s;step=s==='b'?2:1;const r=++run;for(const b of M.values())b?.close();B=[];M=new Map;seen=-1;busy=0
-    const q=order();await Promise.all([0,1,2,3,4,5].map(async()=>{while(q.length&&r===run){const i=q.shift();try{const a=await fetch(src(s,i),{priority:'low'});if(a.ok&&r===run){B[i]=await a.blob();if(i>=1000&&!was&&scrollY<9&&B.filter((x,k)=>k>=1000&&x).length>=6){was=1;vel=5}wake()}}catch{}}}))
-    if(r===run)window.filmReady=performance.now()}
-  let dark=null
-  const T=96,job=async(u,T)=>{const b=await createImageBitmap(await(await fetch(u)).blob()),c=self.document?Object.assign(document.createElement('canvas'),{width:b.width,height:b.height}):new OffscreenCanvas(b.width,b.height),k=c.getContext('2d',{willReadFrequently:true});k.drawImage(b,0,0);for(let y=0;y<b.height;y+=T){const d=k.getImageData(0,y,b.width,T),p=d.data;for(let i=0;i<p.length;i+=4){p[i+3]=p[i]<4?0:p[i]-3;p[i]=p[i+1]=p[i+2]=0}k.putImageData(d,0,y)}return createImageBitmap(c)}
-  const shade=async()=>{const u=new URL('f/shadow.webp',location.href).href,got=b=>{dark=b;drawnKey='';wake()}
-    try{const w=new Worker(URL.createObjectURL(new Blob([`(${job})(${JSON.stringify(u)},${T}).then(b=>postMessage(b,[b]),()=>postMessage(0))`]))),b=await new Promise((r,x)=>{w.onmessage=e=>r(e.data);w.onerror=x});w.terminate();if(!b)throw 0;got(b)}catch{got(await job(u,T))}}
-  const put=(i,al)=>{cx.globalAlpha=al;cx.drawImage(M.get(i),0,0)},under=(i,al)=>{if(!dark)return;const n=i>=1000?i-858:i;cx.globalAlpha=al;cx.drawImage(dark,n%13*T+.5,(n/13|0)*T+.5,T-1,T-1,0,0,cv.width,cv.height)}
-  function draw(x){
-    const st=x>=1000?1:step,q=Math.floor(x/st)*st,lo=norm(q),hi=norm(x>q?q+st:q),t=(x-q)/st;want=Math.round(x/st)*st;if(want>=1024)want=1000
-    let a=lo,b=-1,al=0
-    if(M.get(lo)&&M.get(hi)&&lo!==hi&&t>.04&&t<.96){b=hi;al=Math.round(t*16)/16}else if(M.get(lo)&&t<=.04);else a=near(i=>M.get(i),want)
-    if(a>=0){const k=a+'/'+b+'/'+al;if(k!==drawnKey){const m=M.get(a);if(cv.width!==m.width){cv.width=m.width;cv.height=m.height}cx.globalAlpha=1;cx.clearRect(0,0,cv.width,cv.height);cx.imageSmoothingQuality='high';if(b>=0){under(a,1-al);under(b,al)}else under(a,1);put(a,1);if(b>=0)put(b,al);drawnKey=k;seen=a;root.classList.add('drawn')}}
-    stock()}
+    await Promise.all(POSE.map(photo));if(!self.VideoDecoder){mode='stills';return extra()}
+    try{const r=await fetch(`f/${S}.bin?v=10`,{priority:'low'}),rd=r.body.getReader();let head=new Uint8Array(0)
+      for(;;){const{done,value}=await rd.read();if(done)break
+        if(!data){const h=new Uint8Array(head.length+value.length);h.set(head);h.set(value,head.length);head=h;if(h.length<4+N*4+60)continue
+          const v=new DataView(h.buffer);cut=[0];for(let i=0;i<N;i++)cut.push(cut[i]+v.getUint32(4+i*4,true));data=new Uint8Array(cut[N]);const b=h.subarray(4+N*4);data.set(b);have=b.length
+          let j=0;while(!(b[j]===0&&b[j+1]===0&&b[j+2]===1&&(b[j+3]&31)===7))if(++j>80)throw 0
+          cfg={codec:'avc1.'+[4,5,6].map(k=>b[j+k].toString(16).padStart(2,'0')).join(''),codedWidth:size,codedHeight:size*2,optimizeForLatency:true};const can=async h=>{try{return(await VideoDecoder.isConfigSupported({...cfg,hardwareAcceleration:h})).supported}catch{}};cfg.hardwareAcceleration=matchMedia('(pointer:fine)').matches&&await can('prefer-software')?'prefer-software':'no-preference';if(!await can(cfg.hardwareAcceleration))throw 0;start();mode='video'}
+        else{data.set(value,have);have+=value.length}
+        wake()}
+      if(have<cut[N])throw 0;window.filmReady=performance.now();if(!was&&scrollY<9){was=1;vel=5;wake()}
+    }catch{mode='stills';extra()}}
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();root.classList.remove('drawn')});cv.addEventListener('webglcontextrestored',()=>{setup();if(mode==='video'){if(++lost>1){mode='stills';dec=null;extra()}else start()}wake()})
+  setup();document.readyState==='complete'?load():addEventListener('load',load)
 
   // giant words move the way the part does
   const spring='linear(0,.42 6%,1.08 14%,1.24 19%,1.13 26%,.94 34%,.93 40%,1.01 50%,1.025 57%,.995 70%,1)'
@@ -90,15 +171,15 @@ function film(){
   let now=scrollY,t0=0
   function frame(t){
     tick=0;const dt=Math.min(50,t-t0||16);t0=t;const k=1-Math.pow(.0009,dt/1000*1.9)
-    const y=scrollY;now+=(y-now)*k;if(Math.abs(y-now)<.4)now=y
-    if(pick.f!==pick.to){const d=pick.to-pick.f,v=Math.max(.35,Math.abs(d)*.09)*dt/16;pick.f=Math.abs(d)<=v?pick.to:pick.f+Math.sign(d)*v}
-    const[a,b,u]=at(now),e=ease(u);let x=mix(a.f(),b.f(),e);if(now===y&&pick.f===pick.to)x=Math.abs(x-Math.round(x))<.02?Math.round(x):x+(Math.round(x)-x)*.99
+    const y=scrollY;{const g=(y-now)*k,m=Math.max(V*.105*dt/16,Math.abs(y-now)*.13);now+=clamp(g,-m,m)}if(Math.abs(y-now)<.4)now=y
+    if(pick.q.length){const d=pick.q[0]-pick.f,v=(pick.q.length>1?Math.max(.8,Math.abs(d)*.1):.62)*dt/16;if(Math.abs(d)<=v){pick.f=pick.q[0];pick.q.shift()}else pick.f+=Math.sign(d)*v}
+    const[a,b,u]=at(now),e=ease(u);let x=mix(a.f(),b.f(),a.beat===b.beat&&a.beat<5?u:e)
     // wheel spins freely while it is whole
     const whole=x<.5||x>LAST-.5;if(!held)vel*=Math.pow(.978,dt/16);if(!whole){vel=0;spin=0}
-    if(whole){if(!held)spin+=vel*dt/16*.1;if(Math.abs(vel)<.25&&!held){vel=0;spin+=(Math.round(spin)-spin)*.15}spin=(spin%24+24)%24;const s=Math.abs(spin-Math.round(spin))<.03?Math.round(spin)%24:spin;draw(s?1000+s:0)}else draw(x)
+    if(whole){if(!held)spin+=vel*dt/16*.2;if(Math.abs(vel)<.25&&!held){vel=0;spin+=(Math.round(spin)-spin)*.15}if(Math.abs(spin-Math.round(spin))<.03&&!vel)spin=Math.round(spin);spin=(spin%SPIN+SPIN)%SPIN;const s=Math.round(spin)%SPIN;draw(s?LAST+s:0)}else draw(Math.round(x))
     // place
     const A=a.r(),Z=b.r();px+=(tx-px)*.08;py+=(ty-py)*.08;const pull=whole?1:.5,X=mix(A[0],Z[0],e)+px*14*pull,Y=mix(A[1],Z[1],a.beat===1&&b.beat===2?ease(clamp(u*2.4)):a.beat===2&&b.beat===3?ease(clamp(u*2.4-1.4)):e)+(A[1]<=0&&!whole?0:py*8*pull),S=mix(A[2],Z[2],e)
-    cv.style.transform=`translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,0) scale(${(S/(cv.width||960)).toFixed(4)})`
+    cv.style.transform=`translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,0) scale(${(S/cv.width).toFixed(4)})`
     const wd=words[on];if(wd)wd.style.translate=`${(-px*18).toFixed(1)}px 0`
     // colour
     const w=a.skin===b.skin?0:a.beat>3?u:ease(clamp((u-.18)/.5)),ca=SKIN[a.skin],cb=SKIN[b.skin],key=a.skin+b.skin
@@ -107,15 +188,13 @@ function film(){
     const d=WIPE[Math.min(5,a.beat)],lit=(d==='up'?w>.93:d==='down'?w>.05:d==='right'?w>.1:w>.9)?cb:ca,ht=lit[1]?'#fff4e2':'#14110f';if(root.style.getPropertyValue('--ht')!==ht)root.style.setProperty('--ht',ht)
     const pt=(a.beat===5?ca:cb)[1]?'#fff4e2':'#14110f';if(a.beat>=4&&b.beat>=5&&problem.style.getPropertyValue('--pt')!==pt&&!(b.beat===6))problem.style.setProperty('--pt',pt)
     turn(u<.2?a.beat:u>.72?b.beat:a.beat===b.beat?a.beat:-1)
-    if(now!==y||pick.f!==pick.to||Math.abs(vel)>0||held||Math.abs(tx-px)>.01||Math.abs(ty-py)>.01||busy||spin%1)wake()}
+    if(now!==y||pick.q.length||Math.abs(vel)>0||held||Math.abs(tx-px)>.01||Math.abs(ty-py)>.01||spin%1||pace>.5)wake()}
   wake=()=>{if(!tick)tick=requestAnimationFrame(frame)}
-  addEventListener('scroll',wake,{passive:true});let rt;const re=()=>{measure();load();wake()};addEventListener('resize',()=>{re();clearTimeout(rt);rt=setTimeout(re,250)})
+  addEventListener('scroll',wake,{passive:true});let rt;const re=()=>{measure();wake()};addEventListener('resize',()=>{re();clearTimeout(rt);rt=setTimeout(re,250)})
   new ResizeObserver(()=>{measure();wake()}).observe($('main'))
   if(matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{tx=e.clientX/W-.5;ty=e.clientY/V-.5;wake()},{passive:true})
   // drag to spin
-  const grab=(box)=>{let x0=0,l=0;box.addEventListener('pointerdown',e=>{held=1;vel=0;x0=e.clientX;l=performance.now();box.setPointerCapture(e.pointerId);wake()});box.addEventListener('pointermove',e=>{if(!held)return;const d=e.clientX-x0,n=performance.now();x0=e.clientX;spin+=d*.075;vel=mix(vel,d/Math.max(4,n-l)*12,.5);l=n;wake()});const up=()=>{if(held){held=0;vel=clamp(vel,-60,60);$('#spin span').style.opacity=0;wake()}};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up)}
+  const grab=(box)=>{let x0=0,l=0;box.addEventListener('pointerdown',e=>{held=1;vel=0;x0=e.clientX;l=performance.now();box.setPointerCapture(e.pointerId);wake()});box.addEventListener('pointermove',e=>{if(!held)return;const d=e.clientX-x0,n=performance.now();x0=e.clientX;spin+=d*.15;vel=mix(vel,d/Math.max(4,n-l)*12,.5);l=n;wake()});const up=()=>{if(held){held=0;vel=clamp(vel,-60,60);$('#spin span').style.opacity=0;wake()}};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up)}
   grab(spinBox)
-  cv.addEventListener('contextrestored',()=>{drawnKey='';dark&&shade();for(const b of M.values())b?.close();M=new Map;seen=-1;wake()})
   measure();document.fonts.ready.then(()=>{measure();wake()});wake()
-  document.readyState==='complete'?load():addEventListener('load',load)
 }

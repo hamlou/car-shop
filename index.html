@@ -7,21 +7,20 @@
 <meta name="theme-color" content="#c92c14">
 <title>Northgate Auto Repair, an example website</title>
 <meta name="description" content="An example website for an independent car repair shop.">
-<link rel="preload" as="image" href="f/b/0000.webp" media="(max-width:900px)" fetchpriority="high">
-<link rel="preload" as="image" href="f/a/0000.webp" media="(min-width:900.1px)" fetchpriority="high">
+<link rel="preload" as="image" href="f/s/0000.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="bc600.woff2" crossorigin>
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
-<header><a class="name" href="#top">Northgate <span>Auto Repair</span></a><a class="call" href="tel:+13075550100">Call <span>307-555-0100</span></a></header>
+<header><a class="name" href="#top">Northgate <span>Auto Repair</span></a><nav><a class="lk" href="#follow">Follow your car</a><a class="lk" href="#visit">Hours</a><a class="book" href="#book">Book</a><a class="call" href="tel:+13075550100">Call <span>307-555-0100</span></a></nav></header>
 <div id="bg" aria-hidden="true"><i></i><i></i></div>
 <canvas id="cv" aria-hidden="true"></canvas>
 <main id="top">
   <section class="beat red" data-beat="open">
     <div class="word" aria-hidden="true">NORTHGATE</div>
-    <div class="slot"><picture><source media="(max-width:900px)" srcset="f/b/0000.webp"><img src="f/a/0000.webp" alt="A car wheel with its brake and spring" width="960" height="960" fetchpriority="high"></picture></div>
-    <div class="cap"><h1>We fix what’s behind the wheel</h1><p>Brakes, tires and suspension for cars and light trucks</p><a class="btn" href="#problem">Tell us what’s wrong</a></div>
+    <div class="slot"><img src="f/s/0000.webp" alt="A car wheel with its brake and spring" width="960" height="960" fetchpriority="high"></div>
+    <div class="cap"><h1>We fix what’s behind the wheel</h1><p>Brakes, tires and suspension for cars and light trucks</p><div class="two"><a class="btn" href="#book">Book a repair</a><a class="lnk" href="#problem">What is my car doing?</a></div></div>
   </section>
   <section class="beat yellow" data-beat="tires">
     <div class="word" aria-hidden="true"><b>T</b><b>I</b><b>R</b><b>E</b><b>S</b></div><div class="slot"></div>
@@ -45,15 +44,42 @@
     <div class="slot"></div>
     <div class="in"><h2>What is your car doing?</h2><div class="list"></div></div>
   </section>
+  <section id="book" class="paper">
+    <form id="job" novalidate>
+      <h2>Book a repair</h2>
+      <p class="f"><label for="what">What is wrong?</label><select id="what" name="what"></select></p>
+      <fieldset class="f"><legend>When can you drop it off?</legend><div id="days" class="chips"></div><div id="times" class="chips"></div></fieldset>
+      <p class="f"><label for="car">Your car</label><input id="car" name="car" autocomplete="off" aria-describedby="carh"><small id="carh">Year, make and model</small></p>
+      <div class="pair"><p class="f"><label for="who">Your name</label><input id="who" name="who" autocomplete="off" aria-describedby="whoh"><small id="whoh" class="e">Please add your name</small></p>
+      <p class="f"><label for="tel">Mobile number</label><input id="tel" name="tel" type="tel" inputmode="tel" autocomplete="off" aria-describedby="telh"><small id="telh" class="e">Please add a number we can text</small></p></div>
+      <div class="end"><button class="btn">Send the request</button><label class="lnk" for="pic"><span id="picname">Add a photo</span><input id="pic" type="file" accept="image/*"></label></div>
+      <div id="done"><p id="reply" role="status"></p><small id="hint">Now tap “Confirm this time” on the shop’s phone.</small><div class="two"><button type="button" class="btn" id="cal">Add it to my calendar</button><button type="button" class="lnk" id="again">Start again</button></div></div>
+    </form>
+    <div class="shop"><h3>On the shop’s phone</h3>
+      <div class="phone"><p class="from">Your website</p><dl id="msg"></dl><button type="button" class="btn" id="ok">Confirm this time</button><p class="yes">Confirmed. The customer got a message.</p></div>
+      <p>Every request arrives as a message. One tap answers it. This is a demo, so nothing is sent or saved.</p>
+    </div>
+  </section>
+  <section id="follow" class="dark">
+    <div class="in"><h2>Is my car ready?</h2><p>No need to call and ask. Every customer gets a private page like this one.</p>
+      <ol class="steps"><li>Checked in</li><li>Inspected</li><li>Waiting for your OK</li><li>Being repaired</li><li>Ready to pick up</li></ol></div>
+    <div class="find"><h3>Front brake pads</h3>
+      <p>We found these worn down. The other parts we checked are fine.</p>
+      <div class="pads"><div><i style="--mm:10"></i><b>10 mm</b>New</div><div><i style="--mm:2" class="low"></i><b>2 mm</b>Yours</div></div>
+      <p class="ask">Do you want us to change them?</p>
+      <div class="two ask"><button type="button" class="btn" data-say="yes">Yes, change them</button><button type="button" class="lnk" data-say="no">Not today</button></div>
+      <p id="news" role="status"></p><button type="button" class="lnk undo" data-say="back">Try the other answer</button></div>
+  </section>
   <section id="visit">
     <div class="word" aria-hidden="true">NORTHGATE</div>
     <div class="slot" id="spin"><span>Drag to spin it</span></div>
-    <div class="in"><h2 id="now">Come by, or call first</h2><p>Leave the car in the morning. We call you with the price before we start any work.</p><p class="place">14 Example Street, Your Town, WY 82000</p><a class="btn" href="tel:+13075550100">Call 307-555-0100</a>
+    <div class="in"><h2 id="now">Come by, or call first</h2><p>Leave the car in the morning. We call you with the price before we start any work.</p><p class="place">14 Example Street, Your Town, WY 82000</p><a class="btn" href="tel:+13075550100">Call 307-555-0100</a><a class="lnk" href="geo:42.8,-106.3">Get directions</a>
     <table><caption>Opening hours</caption><tbody></tbody></table></div>
   </section>
 </main>
 <footer><p>This is an example. The shop, address and phone number are invented, and your website would have your own.</p><p>Designed by Hamza Ben Brayek</p></footer>
+<nav id="bar" aria-label="Contact the shop"><a href="tel:+13075550100">Call</a><a href="sms:+13075550100">Text</a><a href="geo:42.8,-106.3">Directions</a><a class="main" href="#book">Book</a></nav>
 <div id="say" role="status"></div>
-<script src="app.js" defer></script>
+<script src="app.js?v=10" defer></script>
 </body>
 </html>
