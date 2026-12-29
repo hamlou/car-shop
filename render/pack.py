@@ -31,7 +31,7 @@ def one(i):
     return out
 STILL = set(range(0, FILM, 5)) | {0, 74, 146, 214, 284} | set(range(1000, 1048, 4))
 enc = {}
-for size, name, crf in ((960, "a", 25), (720, "b", 27)):
+for size, name, crf in ((960, "a", 22), (720, "b", 22)):
     enc[size] = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size}x{size*2}", "-r", "60", "-i", "-", "-an", "-c:v", "libx264", "-profile:v", "high", "-preset", "veryslow", "-crf", str(crf), "-pix_fmt", "yuv420p", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-x264-params", f"keyint={GOP}:min-keyint={GOP}:scenecut=0:bframes=0:ref=1:repeat-headers=1:aud=1", "-f", "h264", f"{name}.h264"], stdin=subprocess.PIPE)
 SH = []
 with ThreadPoolExecutor(4) as x:
