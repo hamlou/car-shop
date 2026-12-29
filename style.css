@@ -53,10 +53,10 @@ header a{pointer-events:auto;text-decoration:none}
 .pick #bg i{transition:background-color .45s}
 .film .beat .cap{z-index:3;left:var(--g);bottom:max(5svh,28px);width:min(34vw,470px);opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .22s,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s .22s;color:var(--t)}
 .film .beat .cap.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s .08s,transform .6s cubic-bezier(.16,1,.3,1) .08s}
-.film [data-beat=springs] .slot{--s:max(98svh,54vw)!important}
-.film .beat .slot{--s:max(100svh,58vw);z-index:3;width:var(--s);height:var(--s);right:0;top:0;pointer-events:none;padding:0}
-.film [data-beat=open] .slot{--s:max(98svh,54vw);right:calc(50vw - var(--s)*.56)}
-.film [data-beat=all] .slot{--s:max(96svh,64vw);top:-4svh}
+.film [data-beat=springs] .slot{--s:98svh!important}
+.film .beat .slot{--s:clamp(100svh,58vw,112svh);z-index:3;width:var(--s);height:var(--s);right:0;top:0;pointer-events:none;padding:0}
+.film [data-beat=open] .slot{--s:clamp(98svh,54vw,106svh);right:calc(50vw - var(--s)*.56)}
+.film [data-beat=all] .slot{--s:clamp(96svh,64vw,122svh);top:-4svh}
 .film .slot img{visibility:visible}
 .film.drawn .slot img{visibility:hidden}
 .film #road{display:block;height:725vh;height:725svh}
@@ -87,7 +87,7 @@ header a{pointer-events:auto;text-decoration:none}
 #visit .word{position:absolute;left:0;top:calc(41svh - .355em);height:.74em;color:#a5210d;z-index:1}
 #visit .in{width:min(34vw,440px);position:relative;z-index:4}
 #visit .place{font-weight:600}
-#visit .slot{--s:max(98svh,54vw);right:calc(50vw - var(--s)*.66);top:0;z-index:3;touch-action:pan-y;cursor:grab;user-select:none}
+#visit .slot{--s:clamp(98svh,54vw,106svh);right:calc(50vw - var(--s)*.66);top:0;z-index:3;touch-action:pan-y;cursor:grab;user-select:none}
 #visit .slot:active{cursor:grabbing}
 #spin span{position:absolute;left:74%;top:88%;font-weight:600;white-space:nowrap}
 html:not(.film) header{background:var(--ink)}html:not(.film) .call{background:var(--cream);color:var(--ink)}html:not(.film) :is(#problem,#visit) .in{padding-top:88px}html:not(.film) #problem{background:var(--blue)}html:not(.film) #visit{background:var(--red)}html:not(.film) #spin span,html:not(.film) #problem .slot{display:none}
