@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c92c14">
+<title>Northgate Auto Repair, an example website</title>
+<meta name="description" content="An example website for an independent car repair shop.">
+<link rel="preload" as="image" href="f/b/0000.webp" media="(max-width:900px)" fetchpriority="high">
+<link rel="preload" as="image" href="f/a/0000.webp" media="(min-width:900.1px)" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="bc600.woff2" crossorigin>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="name" href="#top">Northgate <span>Auto Repair</span></a><a class="call" href="tel:+13075550100">Call <span>307-555-0100</span></a></header>
+<div id="bg" aria-hidden="true"><i></i><i></i></div>
+<canvas id="cv" aria-hidden="true"></canvas>
+<main id="top">
+  <section class="beat red" data-beat="open">
+    <div class="word" aria-hidden="true">NORTHGATE</div>
+    <div class="slot"><picture><source media="(max-width:900px)" srcset="f/b/0000.webp"><img src="f/a/0000.webp" alt="A car wheel with its brake and spring" width="960" height="960" fetchpriority="high"></picture></div>
+    <div class="cap"><h1>We fix what’s behind the wheel</h1><p>Brakes, tires and suspension for cars and light trucks</p><a class="btn" href="#problem">Tell us what’s wrong</a></div>
+  </section>
+  <section class="beat yellow" data-beat="tires">
+    <div class="word" aria-hidden="true"><b>T</b><b>I</b><b>R</b><b>E</b><b>S</b></div><div class="slot"></div>
+    <div class="cap"><h2>Tires</h2><p>Worn tread, a slow leak or a shaking steering wheel. We repair, mount and balance.</p></div>
+  </section>
+  <section class="beat blue" data-beat="brakes">
+    <div class="word" aria-hidden="true">BRAKES</div><div class="slot"></div>
+    <div class="cap"><h2>Brakes</h2><p>Squeal, grinding or a soft pedal. We measure the pads and discs, and show you before we replace anything.</p></div>
+  </section>
+  <section class="beat green" data-beat="springs">
+    <div class="word" aria-hidden="true"><b>S</b><b>U</b><b>S</b><b>P</b><b>E</b><b>N</b><b>S</b><b>I</b><b>O</b><b>N</b></div><div class="slot"></div>
+    <div class="cap"><h2>Suspension</h2><p>A clunk over bumps, or a car that leans in corners. We find the worn part and change only that.</p></div>
+  </section>
+  <section class="beat sand" data-beat="all">
+    <div class="word" aria-hidden="true">ALL OF IT</div>
+    <div class="slot"><ul class="tags" aria-label="Parts of one corner of the car"></ul></div>
+    <div class="cap"><h2>One corner, six parts</h2><p>When one of them wears out, the others work harder. That is why we check all of it.</p></div>
+  </section>
+  <div id="road" aria-hidden="true"></div>
+  <section id="problem">
+    <div class="slot"></div>
+    <div class="in"><h2>What is your car doing?</h2><div class="list"></div></div>
+  </section>
+  <section id="visit">
+    <div class="word" aria-hidden="true">NORTHGATE</div>
+    <div class="slot" id="spin"><span>Drag to spin it</span></div>
+    <div class="in"><h2 id="now">Come by, or call first</h2><p>Leave the car in the morning. We call you with the price before we start any work.</p><p class="place">14 Example Street, Your Town, WY 82000</p><a class="btn" href="tel:+13075550100">Call 307-555-0100</a>
+    <table><caption>Opening hours</caption><tbody></tbody></table></div>
+  </section>
+</main>
+<footer><p>This is an example. The shop, address and phone number are invented, and your website would have your own.</p><p>Designed by Hamza Ben Brayek</p></footer>
+<div id="say" role="status"></div>
+<script src="app.js" defer></script>
+</body>
+</html>
