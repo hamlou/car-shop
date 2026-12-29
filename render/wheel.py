@@ -18,7 +18,7 @@ iron,t,b=mat("iron",(.17,.165,.16),1,.45); bump(t,b,40,.3)
 disc,t,b=mat("disc",(.40,.40,.415),1,.30)
 n=t.nodes; tc=n.new("ShaderNodeTexCoord"); sp=n.new("ShaderNodeSeparateXYZ"); t.links.new(tc.outputs["Object"],sp.inputs[0]); L=n.new("ShaderNodeVectorMath"); L.operation="LENGTH"; cb=n.new("ShaderNodeCombineXYZ"); t.links.new(sp.outputs[0],cb.inputs[0]); t.links.new(sp.outputs[1],cb.inputs[1]); t.links.new(cb.outputs[0],L.inputs[0])
 nz=n.new("ShaderNodeTexNoise"); nz.noise_dimensions="1D"; nz.inputs["Scale"].default_value=260; nz.inputs["Detail"].default_value=4; t.links.new(L.outputs["Value"],nz.inputs["W"]); bp=n.new("ShaderNodeBump"); bp.inputs["Strength"].default_value=.22; bp.inputs["Distance"].default_value=.002; t.links.new(nz.outputs[0],bp.inputs["Height"]); t.links.new(bp.outputs[0],b.inputs["Normal"])
-rp=n.new("ShaderNodeValToRGB"); rp.color_ramp.elements[0].position=.30; rp.color_ramp.elements[0].color=(.02,0,0,1); rp.color_ramp.elements[1].position=.56; rp.color_ramp.elements[1].color=(1,.20,.015,1); q_=rp.color_ramp.elements.new(.44); q_.color=(.75,.045,.0,1); t.links.new(L.outputs["Value"],rp.inputs[0]); t.links.new(rp.outputs[0],b.inputs["Emission Color"]); HEAT=b.inputs["Emission Strength"]; HEAT.default_value=0
+rp=n.new("ShaderNodeValToRGB"); rp.color_ramp.elements[0].position=.33; rp.color_ramp.elements[0].color=(.02,0,0,1); rp.color_ramp.elements[1].position=.56; rp.color_ramp.elements[1].color=(1,.17,.004,1); q_=rp.color_ramp.elements.new(.46); q_.color=(.62,.022,.0,1); t.links.new(L.outputs["Value"],rp.inputs[0]); t.links.new(rp.outputs[0],b.inputs["Emission Color"]); HEAT=b.inputs["Emission Strength"]; BASE=b.inputs["Base Color"]; HEAT.default_value=0
 red,t,b=mat("caliper",(.56,.010,.003),0,.42,Coat_Weight=.35,Coat_Roughness=.12)
 spring,t,b=mat("spring",(.90,.30,.0),0,.40,Coat_Weight=.8,Coat_Roughness=.08)
 steel,t,b=mat("steel",(.7,.7,.7),1,.18)
@@ -162,7 +162,7 @@ def pose(i):
         U0=2*pi/10*7; dt=U0*(1-(1-t)**2.2) if j==3 else U0 if j>3 else 0
         heat=(ease(t/.7) if j==3 else 1-ease(t/.8) if j==4 else 0)
         if j==5: dl=.17*(sin(pi*E(t/.42))**1.3)+.075*(sin(pi*E((t-.42)/.33))**1.3)+.03*(sin(pi*E((t-.75)/.25))**1.3)
-    HEAT.default_value=2.6*heat
+    HEAT.default_value=1.5*heat; bc=.40*(1-heat)+.035*heat; BASE.default_value=(bc,bc,bc*1.03,1)
     G["nuts"].location=(D["roll"],0,D["nut"]); G["tire"].location=(D["roll"],0,D["tire"]); G["rim"].location=(D["roll"],0,D["rim"]); G["disc"].location=(0,dl,D["disc"]); G["hub"].location=(0,dl,0); G["low"].location=(0,D["up"]+dl,0); COIL.scale=(1,(.605-dl)/.605,1); COIL.location=(0,1.45*(1-(.605-dl)/.605),0); G["cal"].location=(D["calr"]*cos(c),D["calr"]*sin(c)+dl-(.0),D["cal"]); G["strut"].location=(0,D["up"],0)
     for k in ("tire","rim","nuts"): G[k].rotation_euler[2]=spin-turn-(D["roll"] if k!="nuts" else 0)
     G["disc"].rotation_euler[2]=spin-dt
