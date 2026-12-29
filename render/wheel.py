@@ -148,7 +148,7 @@ P0=dict(nut=0,tire=0,rim=0,cal=0,calr=0,disc=0,roll=0,up=0)
 ST=dict(open=P0,tire=dict(P0,nut=1.95,tire=2.25,rim=1.25),brake=dict(P0,nut=1.95,tire=1.5,rim=1.5,roll=5.2,disc=.0),strut=dict(P0,nut=1.95,tire=1.5,rim=1.5,roll=5.2),all=dict(P0,nut=3.05,tire=2.25,rim=1.42,cal=.72,calr=.16,disc=.40,up=.06))
 def state(a,b,t):
     A,B=ST[a],ST[b]; e=sm(t); w=lambda x,y:ease((t-x)/(y-x)); D={k:mix(A[k],B[k],e) for k in A}
-    if (a,b)==("open","tire"): D["nut"]=1.95*w(0,.55); D["tire"]=2.25*w(.18,1); D["rim"]=1.25*w(.18,1)
+    if (a,b)==("open","tire"): D["nut"]=1.95*herm(E(t/.55),.9,0); D["tire"]=2.25*w(.18,1); D["rim"]=1.25*w(.18,1)
     if (a,b)==("tire","brake"): D["roll"]=5.2*sm(t); D["nut"]=1.95
     if (a,b)==("strut","all"): D["roll"]=5.2*(1-w(0,.9)); D["cal"]=.72*w(.35,1); D["calr"]=.16*w(.35,1); D["disc"]=.40*w(.35,1)
     if (a,b)==("all","open"): D["disc"]=.40*(1-w(0,.5)); D["cal"]=.72*(1-w(.05,.55)); D["calr"]=.16*(1-w(.05,.55)); D["rim"]=1.42*(1-w(.1,.75)); D["tire"]=2.25*(1-w(.1,.75)); D["nut"]=3.05*(1-w(.25,1))
@@ -160,7 +160,7 @@ def pose(i):
         j=max(k for k in range(len(SEG)) if STOPS[k]<=i) if i<NF else len(SEG)-1; ca,cb,n=SEG[j]; t=(i-STOPS[j])/n; D=state(ca,cb,t)
     turn=dt=heat=dl=0
     if i<1000:
-        k=STOPS[j]; T0=2*pi/5; turn=T0*(herm(t,2.2,1.18) if j==0 else 1+t if j==1 else 2+herm(t,1,0) if j==2 else 3 if j<7 else 3+sm(t))
+        k=STOPS[j]; T0=2*pi/5; turn=T0*(1 if j==0 else 1+herm(t,0,1) if j==1 else 2+herm(t,1,0) if j==2 else 3 if j<7 else 3+sm(t))
         U0=R(234.7); C0=2*pi-U0; dt=C0*max(0,(t-.4)/.6)**2 if j==2 else C0+U0*(1-(1-t)**2.2) if j==3 else 2*pi if j>3 else 0
         heat=(ease(t/.7) if j==3 else 1-ease(t/.8) if j==4 else 0)
         if j==5: dl=.17*(sin(pi*E(t/.42))**1.3)+.075*(sin(pi*E((t-.42)/.33))**1.3)+.03*(sin(pi*E((t-.75)/.25))**1.3)
